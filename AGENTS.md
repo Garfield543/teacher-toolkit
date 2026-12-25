@@ -32,3 +32,8 @@
 
 - 橫排注音的輕聲點放在音節左側。新增注音顯示入口時沿用 horizontalZhuyin，並測試已前置與後置的輕聲。
 - 網頁朗讀依賴裝置的中文語音。Android 的 LINE 內建頁無法朗讀時，提供使用者點擊的 Chrome 開啟入口與手動開啟說明。
+
+## 班級經營工具箱維護邊界
+
+- 正式來源為「班級經營工具箱/班級經營工具箱_底部工作列寵物版.html」，部署到 https://student-grade-ledger-76def6fb.netlify.app/ 的 index.html。不得覆寫總專案首頁或另兩份歷史版本。
+- 沿用同一網站來源及 localStorage 的 classroomToolboxState_v1、classPet_AppConfig_v1、classPetData_*。升級以測試資料驗證，勿清除原資料、提交班級備份或將 API 金鑰寫入整合備份。

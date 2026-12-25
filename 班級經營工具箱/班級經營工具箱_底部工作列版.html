@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 班級經營工具箱｜底部工作列版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FFD9E6;
+    --pink-deep:#FF9FBE;
+    --blue:#CDEFFB;
+    --blue-deep:#8AD8F0;
+    --green:#E1F5DC;
+    --green-deep:#A8E6A1;
+    --cream:#FFFBF3;
+    --text:#5C4B51;
+    --shadow: 0 10px 24px rgba(92,75,81,0.14);
+  }
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; margin:0; }
+  body{
+    width:100%;
+    background:var(--cream);
+    color:var(--text);
+    font-family:'Baloo 2','PingFang TC','Microsoft JhengHei',sans-serif;
+    overflow:hidden;
+  }
+  .hidden{ display:none !important; }
+  button, label{ font-family:inherit; }
+  button{ border:none; background:none; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; }
+
+  /* ---------- App layout ---------- */
+  .tool-btn{
+    width:100%;
+    background:#fff;
+    border-radius:1rem;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+    border: 3px solid transparent;
+    padding:0.25rem 0.3rem;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:0.4rem;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .tool-btn .emoji{ font-size:1.1rem; }
+  .tool-btn .label{ font-size:1rem; }
+  .tool-btn:hover{ transform: translateY(-3px) scale(1.03); }
+  .tool-btn:active{ transform: translateY(0) scale(0.98); }
+
+  /* ---------- Mascot ---------- */
+  @keyframes floaty{
+    0%,100%{ transform: translateY(0) rotate(-2deg); }
+    50%{ transform: translateY(-6px) rotate(2deg); }
+  }
+  .mascot{ animation: floaty 3s ease-in-out infinite; display:inline-block; }
+
+  /* ---------- Main / Topbar ---------- */
+  .main-area{ flex:1; height:100%; display:flex; flex-direction:column; position:relative; min-width:0; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:1rem 2rem; }
+  .date-text{ font-size:0.875rem; opacity:0.7; font-weight:700; }
+  .sync-status{ font-size:0.875rem; font-weight:700; background:#fff; border-radius:9999px; padding:0.5rem 1rem; box-shadow: var(--shadow); }
+
+  .workspace{ flex:1; overflow:auto; padding:0 2rem 1rem; display:flex; flex-wrap:wrap; gap:1.5rem; align-content:flex-start; }
+
+  .empty-hint{ width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0.6; gap:0.75rem; user-select:none; }
+  .empty-hint .emoji{ font-size:3.75rem; }
+  .empty-hint .text{ font-weight:700; font-size:1.125rem; }
+
+
+  /* ---------- Windows ---------- */
+  .win-card{
+    box-shadow: var(--shadow);
+    border-radius: 2rem;
+    background:#fff;
+    border: 4px solid #fff;
+    display:flex;
+    flex-direction:column;
+    width: 340px;
+    height: 400px;
+    overflow:hidden;
+  }
+  .win-header{ display:flex; align-items:center; justify-content:space-between; padding:0.75rem 1rem; }
+  .win-header-title{ font-weight:700; font-size:1.125rem; display:flex; align-items:center; gap:0.5rem; }
+  .win-header-title .emoji{ font-size:1.5rem; }
+  .win-header-actions{ display:flex; align-items:center; gap:0.5rem; }
+
+  .win-header-btn{
+    width:2.1rem; height:2.1rem;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:9999px;
+    background:rgba(255,255,255,0.7);
+    transition: background .15s ease, transform .15s ease;
+    font-size:1rem;
+  }
+  .win-header-btn:hover{ background:#fff; transform: scale(1.08); }
+
+  .win-body{ flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.75rem; padding:1.5rem; text-align:center; }
+  .placeholder-emoji{ font-size:4.5rem; }
+  .placeholder-text{ font-weight:700; font-size:1.125rem; opacity:0.7; }
+  .placeholder-note{ font-size:0.75rem; opacity:0.5; }
+
+  /* ---------- Timer / Draw tool panels ---------- */
+  .tool-panel{ width:100%; height:100%; display:flex; flex-direction:column; align-items:center; padding:1.1rem; gap:0.7rem; overflow:auto; }
+  .tool-canvas-wrap{ position:relative; width:100%; flex:1; min-height:150px; display:flex; align-items:center; justify-content:center; }
+  .tool-canvas-wrap canvas{ display:block; width:100%; height:100%; max-width:100%; }
+
+  .mini-btn-row{ display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center; }
+  .mini-btn{
+    background:#fff;
+    border-radius:0.9rem;
+    box-shadow: var(--shadow);
+    padding:0.5rem 0.8rem;
+    font-weight:700;
+    font-size:0.85rem;
+    transition: transform .12s ease;
+    border:3px solid transparent;
+  }
+  .mini-btn:hover{ transform: translateY(-2px); }
+  .mini-btn:active{ transform: translateY(0) scale(.95); }
+  .mini-btn.primary{ background:var(--pink-deep); color:#fff; font-size:0.95rem; padding:0.6rem 1.1rem; }
+  .mini-btn:disabled{ opacity:0.5; cursor:default; transform:none; }
+
+  .field-row{ display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; }
+  .field-row input[type=number]{
+    width:4rem; padding:0.3rem 0.4rem; border-radius:0.6rem;
+    border:2px solid var(--pink-deep); text-align:center;
+    font:inherit; font-weight:700; color:var(--text);
+  }
+  .fields-wrap{ display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+  .draw-section-label{ font-size:0.8rem; font-weight:700; opacity:0.55; margin-top:0.15rem; }
+
+  .timer-adjust-row{ display:flex; gap:1.2rem; justify-content:center; flex-shrink:0; }
+  .adjust-group{ display:flex; flex-direction:column; align-items:center; gap:0.15rem; }
+  .adjust-label{ font-size:0.7rem; font-weight:700; opacity:0.7; }
+  .arrow-btn{
+    width:1.9rem; height:1.5rem;
+    background:#fff; border-radius:0.5rem;
+    box-shadow: var(--shadow);
+    font-weight:800; font-size:0.85rem;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .12s ease;
+  }
+  .arrow-btn:hover{ transform: translateY(-2px) scale(1.05); }
+  .arrow-btn:active{ transform: translateY(0) scale(0.95); }
+
+  .timer-actions.mini-btn-row{ gap:0.5rem; }
+  .timer-actions .mini-btn{ padding:0.3rem 0.6rem; font-size:0.85rem; }
+  .timer-actions .mini-btn.primary{ padding:0.35rem 0.7rem; font-size:0.9rem; }
+
+  .draw-history, .draw-results{ min-height:2.2rem; width:100%; max-height:4.5rem; overflow-y:auto; }
+
+  /* ---------- 共用：名單/項目設定面板 ---------- */
+  .roster-toggle-row{ display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; flex-shrink:0; }
+  .roster-editor{
+    width:100%; display:flex; flex-direction:column; gap:0.5rem;
+    background:#FFF8EF; border-radius:1rem; padding:0.75rem; flex-shrink:0;
+  }
+  .roster-editor label{ font-size:0.8rem; font-weight:700; opacity:0.75; }
+  .roster-editor textarea{
+    width:100%; min-height:4.5rem; border-radius:0.7rem; border:2px solid #EFE3D3;
+    padding:0.5rem; font-family:inherit; font-size:0.85rem; resize:vertical; color:var(--text);
+  }
+  .roster-editor .hint{ font-size:0.7rem; opacity:0.55; }
+
+  /* ---------- 表現計分器 ---------- */
+  .score-card .crown{ position:absolute; top:0.1rem; right:0.1rem; font-size:0.85rem; line-height:1; }
+  .score-tabs button{
+    flex:1; padding:0.5rem; border-radius:1rem; background:#fff; font-weight:700;
+    box-shadow: var(--shadow); opacity:0.55; white-space:nowrap;
+  }
+  .score-tabs button.active{ opacity:1; background:var(--green); }
+  .score-panel{ align-items:stretch; }
+  .score-topbar{ display:flex; align-items:center; gap:0.5rem; width:100%; flex-wrap:wrap; justify-content:space-between; flex-shrink:0; }
+  .score-tabs{ display:flex; gap:0.4rem; flex-shrink:0; }
+  .score-controls{ display:flex; gap:0.3rem; flex-wrap:wrap; }
+  .score-controls .mini-btn{ font-size:0.68rem; padding:0.28rem 0.5rem; }
+  .score-roster-toggle{ flex-shrink:0; }
+
+  .score-layout{ display:flex; gap:0.7rem; width:100%; flex:1; min-height:0; }
+
+  .score-podium-wrap{
+    width:15.5rem; flex-shrink:0; display:flex; flex-direction:column; gap:0.5rem;
+    background:var(--blue); border-radius:1.2rem; padding:0.7rem 0.5rem; position:relative;
+  }
+  .score-podium{ flex:1; overflow-y:auto; }
+  .podium-confetti-canvas{ position:absolute; inset:0; pointer-events:none; border-radius:1.2rem; }
+  .accumulate-btn{ font-size:0.72rem; padding:0.4rem 0.3rem; width:100%; }
+  .score-podium:empty{ display:none; }
+  .podium-title{ font-size:0.78rem; font-weight:800; text-align:center; margin-bottom:0.4rem; }
+  .podium-list{ display:flex; flex-direction:column; gap:0.3rem; }
+  .podium-row{
+    display:flex; align-items:center; gap:0.4rem;
+    background:#FFF8EF; border-radius:0.8rem; padding:0.5rem 0.6rem;
+    font-weight:800; font-size:1.05rem;
+  }
+  .podium-row.rank-1{ background:#FFF3C4; }
+  .podium-row.rank-2{ background:#F0F0F0; }
+  .podium-row.rank-3{ background:#FBE3CB; }
+  .podium-medal{ font-size:1.4rem; width:1.6rem; text-align:center; flex-shrink:0; }
+  .podium-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .podium-score{ color:var(--pink-deep); font-weight:800; flex-shrink:0; }
+
+  @keyframes podiumPop{
+    0%{ opacity:0; transform: translateY(16px) scale(0.8); }
+    60%{ opacity:1; transform: translateY(-4px) scale(1.06); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .podium-list.reveal .podium-row{ opacity:0; animation: podiumPop 0.5s ease forwards; }
+  .podium-row.rank-1, .podium-row.rank-2, .podium-row.rank-3{ position:relative; overflow:hidden; }
+  .podium-list.reveal .podium-row.rank-1::after,
+  .podium-list.reveal .podium-row.rank-2::after,
+  .podium-list.reveal .podium-row.rank-3::after{
+    content:''; position:absolute; top:0; left:-60%; width:35%; height:100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.85), transparent);
+    animation: shineSweep 1.1s ease-in-out 0.5s 2;
+  }
+  @keyframes shineSweep{
+    0%{ left:-60%; }
+    100%{ left:130%; }
+  }
+
+  .score-grid{
+    flex:1; min-width:0; overflow-y:auto;
+    display:flex; flex-wrap:wrap; gap:0.7rem; align-content:flex-start; justify-content:center;
+    padding:0.2rem;
+  }
+  .score-grid.grid-10col{
+    display:grid; grid-template-columns:repeat(10, 1fr); gap:0.4rem;
+  }
+  .score-grid.grid-10col .score-card{ width:auto; }
+  .score-card{
+    position:relative;
+    width:6.4rem; background:#fff; border-radius:1.1rem; box-shadow:var(--shadow);
+    padding:0.35rem 0.4rem; display:flex; flex-direction:column; align-items:center; gap:0.2rem;
+    overflow:visible;
+  }
+  .score-card .name{ font-weight:800; font-size:1.05rem; text-align:center; line-height:1.2; }
+  .score-card .value{ font-weight:800; font-size:3.1rem; color:var(--pink-deep); line-height:1; }
+  .score-card .btn-row{ display:flex; gap:0.4rem; }
+  .score-card button{
+    width:1.8rem; height:1.8rem; border-radius:9999px; background:#F5F0EA; font-weight:800; font-size:1rem;
+  }
+  .score-card button.plus{ background:var(--green); }
+  .score-card button.minus{ background:var(--pink); }
+
+  .score-grid.group-mode{
+    display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-content:flex-start;
+  }
+  .score-grid.group-mode .score-card{
+    width:13rem; padding:1.4rem 1rem;
+  }
+  .score-grid.group-mode .score-card .name{ font-size:1.5rem; }
+  .score-grid.group-mode .score-card .value{ font-size:3.2rem; }
+  .score-grid.group-mode .score-card button{ width:2.6rem; height:2.6rem; font-size:1.4rem; }
+  .score-grid.group-mode .score-card .crown{ font-size:1.3rem; }
+  .score-card canvas.burst-canvas{
+    position:absolute; left:50%; top:-1.2rem; transform:translateX(-50%);
+    width:6.4rem; max-width:100%; height:5rem; pointer-events:none;
+  }
+
+  /* ---------- 作業追蹤器 ---------- */
+  .homework-panel{ align-items:stretch; padding-left:0.4rem; padding-right:0.4rem; }
+  .homework-topbar{
+    display:flex; gap:0.35rem; flex-wrap:wrap; justify-content:center; flex-shrink:0;
+  }
+  .homework-topbar .mini-btn{ font-size:0.85rem; padding:0.2rem 0.55rem; }
+
+  .homework-zones{ flex:1; width:100%; display:flex; gap:0.6rem; overflow:auto; align-items:flex-start; }
+  .homework-zone-table{
+    border-collapse:collapse; font-size:0.85rem; table-layout:fixed;
+    flex:1 1 0; width:100%; min-width:0;
+  }
+  .homework-zone-table th:first-child, .homework-zone-table td:first-child{ width:5.8rem; }
+  .homework-zone-table td.name-cell{ overflow:hidden; text-overflow:ellipsis; }
+  .homework-zone-table th, .homework-zone-table td{
+    border:2px solid #A8946E; padding:0.42rem 0.35rem; text-align:center; white-space:nowrap;
+    font-size:0.98rem;
+  }
+  .homework-zone-table th{ background:#FFF3E2; font-weight:700; position:sticky; top:0; }
+  .homework-zone-table th.item-header{ cursor:pointer; }
+  .homework-zone-table th.item-header:hover{ background:#FFE3B8; }
+  .homework-zone-table td.name-cell{ text-align:center; font-weight:800; font-size:1.05rem; background:#FFFDF9; position:sticky; left:0; }
+  .homework-cell{ cursor:pointer; font-size:1.15rem; user-select:none; }
+  .homework-cell.done{ background:#E8F6E3; }
+  .homework-cell.undone{ background:#FDEAEA; }
+  .homework-cell.empty{ opacity:0.3; }
+
+  /* ---------- 考試計時器 ---------- */
+  .exam-panel{ align-items:stretch; }
+  .exam-header-row{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:0.6rem;
+    width:100%; flex-wrap:wrap; flex-shrink:0;
+  }
+  .exam-attendance{
+    display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;
+    font-size:1.05rem; font-weight:800;
+  }
+  .exam-attendance label{ display:flex; align-items:center; gap:0.3rem; }
+  .exam-attendance input[type=number]{
+    width:3.4rem; padding:0.3rem 0.4rem; border-radius:0.6rem; border:2px solid #E8D9C5;
+    font-family:inherit; font-weight:800; font-size:1.05rem; text-align:center;
+  }
+  .exam-absent-display{ color:var(--pink-deep); }
+  .exam-toggle-row{ display:flex; gap:0.3rem; flex-shrink:0; }
+  .exam-toggle-row .mini-btn{ font-size:0.95rem; padding:0.3rem 0.5rem; opacity:0.5; }
+  .exam-toggle-row .mini-btn.active{ opacity:1; background:var(--green); }
+  .exam-time-range-row{
+    display:flex; align-items:center; justify-content:center; gap:0.4rem;
+    font-size:0.8rem; font-weight:700; flex-shrink:0; opacity:0.85;
+  }
+  .exam-time-range-row input[type=time]{
+    border-radius:0.6rem; border:2px solid #EFE3D3; padding:0.25rem 0.45rem;
+    font-family:inherit; font-weight:700; font-size:0.85rem; color:var(--text);
+  }
+  .exam-canvas-wrap{ position:relative; width:100%; flex:1; min-height:120px; border-radius:1rem; overflow:hidden; transition: background-color .4s ease; }
+  .exam-canvas-wrap canvas{ display:block; width:100%; height:100%; }
+  .exam-canvas-wrap.warn-yellow{ background:#FFE9A8; }
+  .exam-canvas-wrap.warning{ background:#FFB0A0; }
+
+  /* ---------- 潔牙完成表 ---------- */
+  .teeth-panel{ gap:0.5rem; position:relative; }
+  .teeth-header{ display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; flex-shrink:0; width:100%; }
+  .teeth-header .teeth-date{ font-size:0.75rem; font-weight:700; opacity:0.6; }
+  .teeth-header-right{ display:flex; align-items:center; gap:0.35rem; }
+  .teeth-total-control{ display:flex; align-items:center; gap:0.25rem; font-weight:700; font-size:0.7rem; }
+  .teeth-total-control label{ opacity:0.6; }
+  .teeth-total-control .mini-btn{ padding:0.15rem 0.4rem; font-size:0.72rem; }
+  .teeth-header-right .mini-btn{ padding:0.15rem 0.4rem; font-size:0.72rem; }
+  .teeth-total-value{ min-width:1.4rem; text-align:center; font-size:0.72rem; }
+
+  .teeth-main{ flex:1; width:100%; position:relative; overflow:hidden; }
+  .teeth-grid{
+    height:100%; overflow-y:auto; width:100%;
+    display:grid; grid-template-columns:repeat(10, 1fr); gap:0.5rem;
+    padding:0.2rem; align-content:flex-start;
+  }
+  .tooth-btn{
+    background:#F6F6F4; box-shadow:none; border:0.15rem solid #C9C9C2;
+    border-radius:1.2rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; transition: transform .12s ease, background .25s ease, border-color .25s ease;
+    padding:0.5rem 0.2rem 0.4rem;
+    gap:0.2rem;
+  }
+  .tooth-btn.brushed{
+    background:#FFF6D9; border-color:#FFD966; box-shadow:var(--shadow);
+  }
+  .tooth-btn:hover{ transform: translateY(-3px) scale(1.04); }
+  .tooth-btn:active{ transform: translateY(0) scale(0.96); }
+  .tooth-btn.just-clicked{ animation: toothPop 0.35s ease; }
+  @keyframes toothPop{
+    0%{ transform: scale(1); }
+    40%{ transform: scale(1.18) rotate(-4deg); }
+    70%{ transform: scale(0.94) rotate(3deg); }
+    100%{ transform: scale(1) rotate(0deg); }
+  }
+  .tooth-btn .tooth-shape{
+    width:2.8rem; height:3.2rem;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tooth-btn .tooth-emoji{
+    font-size:2.9rem; line-height:1;
+    filter: grayscale(0.6) brightness(0.9);
+    transition: filter .25s ease;
+  }
+  .tooth-btn.brushed .tooth-emoji{ filter:none; }
+  .tooth-btn .tooth-face{
+    position:absolute; top:38%; left:50%; transform:translate(-50%, -50%);
+    display:flex; flex-direction:column; align-items:center; gap:0.14rem;
+    width:1.6rem;
+  }
+  .tooth-btn .tooth-eyes{ display:flex; justify-content:center; gap:0.4rem; }
+  .tooth-btn .tooth-eyes span{
+    width:0.22rem; height:0.22rem; border-radius:50%; background:#4A4A4A; display:block; flex-shrink:0;
+  }
+  .tooth-btn .tooth-mouth{
+    width:0.4rem; height:0.2rem;
+    border:0.075rem solid #4A4A4A; border-bottom:none;
+    border-radius:0.4rem 0.4rem 0 0;
+    margin-top:0.06rem;
+  }
+  .tooth-btn.brushed .tooth-mouth{
+    border:0.075rem solid #4A4A4A; border-top:none; border-bottom:0.075rem solid #4A4A4A;
+    border-radius:0 0 0.4rem 0.4rem;
+  }
+  .tooth-btn .tooth-caption{ font-size:1.05rem; font-weight:800; opacity:0.65; }
+  .tooth-btn.brushed .tooth-caption{ color:#4CAF50; opacity:0.95; }
+  .tooth-btn .tooth-star{
+    position:absolute; top:0.3rem; left:0.35rem; font-size:0.85rem;
+    animation: sparkleTwinkle 1.4s ease-in-out infinite;
+  }
+  @keyframes sparkleTwinkle{
+    0%,100%{ opacity:0.5; transform:scale(0.85) rotate(0deg); }
+    50%{ opacity:1; transform:scale(1.15) rotate(15deg); }
+  }
+
+  .teeth-celebrate{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.5rem;
+    background:linear-gradient(160deg, #FFF9EC 0%, #FFE9F1 50%, #EAF6FF 100%);
+    border-radius:1rem; overflow:hidden; z-index:10;
+  }
+  .teeth-celebrate canvas.confetti-canvas{ position:absolute; inset:0; pointer-events:none; }
+  .celebrate-back-btn{
+    position:absolute; top:0.6rem; right:0.6rem; z-index:2;
+    font-size:0.75rem; padding:0.35rem 0.6rem;
+  }
+  .celebrate-step1, .celebrate-step2{
+    display:flex; flex-direction:column; align-items:center; gap:0.6rem; z-index:1; width:100%;
+  }
+  .celebrate-emoji{ font-size:3.6rem; animation: floaty 1.6s ease-in-out infinite; }
+  .celebrate-title{ font-weight:800; font-size:1.6rem; color:var(--pink-deep); text-align:center; }
+  .celebrate-desc{ font-weight:700; font-size:1.05rem; text-align:center; line-height:1.6; opacity:0.85; }
+  .celebrate-next-btn{ font-size:1.2rem; padding:0.8rem 1.6rem; margin-top:0.4rem; }
+  .reminder-title{ font-weight:900; font-size:3rem; margin-top:0.2rem; color:var(--pink-deep); }
+  .reminder-list{ display:flex; flex-direction:column; gap:0.6rem; width:88%; max-width:30rem; }
+  .reminder-item{
+    background:#fff; border-radius:1.1rem; padding:1.1rem 1.2rem; font-weight:800; font-size:2.3rem;
+    box-shadow:var(--shadow); text-align:center; border:3px solid var(--pink-deep);
+  }
+  .draw-history .mini-btn{ background:#F0EEEC; color:var(--text); opacity:0.85; box-shadow:none; }
+
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:1.5rem; right:1.5rem;
+    background:#fff; color:var(--text);
+    padding:0.75rem 1.25rem; border-radius:9999px;
+    box-shadow: var(--shadow);
+    font-weight:700;
+    opacity:0; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 200;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  /* ---------- Sync modal ---------- */
+  .modal-mask{
+    position:fixed; inset:0; background:rgba(92,75,81,0.35);
+    display:flex; align-items:center; justify-content:center; z-index:150;
+  }
+  .sync-modal-box{
+    background:#fff;
+    border-radius:2rem;
+    box-shadow: 0 20px 45px rgba(92,75,81,0.25);
+    padding:2rem;
+    width:26rem;
+    max-width:90vw;
+    position:relative;
+  }
+  .modal-close-btn{ position:absolute; top:1rem; right:1rem; }
+  .sync-modal-header{ text-align:center; margin-bottom:1rem; }
+  .sync-modal-header .emoji{ font-size:3rem; }
+  .sync-modal-header .title{ font-size:1.5rem; font-weight:700; margin-top:0.5rem; }
+  .sync-modal-header .desc{ font-size:0.875rem; opacity:0.7; margin-top:0.25rem; font-weight:700; }
+  .sync-modal-actions{ display:flex; flex-direction:column; gap:0.75rem; margin-top:1.5rem; }
+  .sync-modal-actions .tool-btn{ flex-direction:row; justify-content:center; padding:1rem; font-size:1.125rem; gap:0.5rem; cursor:pointer; }
+  .last-sync-text{ font-size:0.75rem; text-align:center; opacity:0.6; margin-top:1.25rem; font-weight:700; }
+
+  /* scrollbar cute-ify */
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background: var(--pink-deep); border-radius:9999px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+
+  .app-root{height:100vh;height:100dvh;display:flex;flex-direction:column}
+  .main-area{min-height:0;height:auto}
+  .workspace{padding:0;display:block;min-height:0;overflow:hidden}
+  .workspace .win-card{width:100%;height:100%;border:0;border-radius:0}
+  .win-header{padding:.3rem .9rem;flex:none}
+  .win-body{padding:0}
+  .tool-panel{padding:clamp(6px,1.6vh,18px) 1vw;gap:clamp(5px,1.2vh,14px)}
+  .project{font-weight:bold;background:#ffffffdc;border-radius:2rem;padding:.4rem .85rem}
+  .projecting .taskbar,.app-root.started .topbar{display:none}
+  .taskbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 1.25fr;gap:clamp(3px,.65vw,10px);
+    flex:none;background:#fffaf5;padding:6px 1vw calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 14px #67423618;z-index:1}
+  .taskbar button{display:flex;align-items:center;justify-content:center;gap:.4em;
+    border-radius:14px;min-height:clamp(44px,6.4vh,62px);font-size:clamp(16px,1.45vw,23px);
+    font-weight:800;background:var(--tint,#f1e9df);line-height:1.15;position:relative}
+  .taskbar button:hover{box-shadow:inset 0 0 0 2px #795e70}
+  .taskbar button[aria-pressed=true]{background:#57446c;color:white;box-shadow:0 3px 6px #57446c30}
+  .taskbar button:focus-visible,.project:focus-visible{outline:3px solid #0768a5;outline-offset:1px}
+  #timerBadge{font-variant-numeric:tabular-nums;font-size:.8em;display:block}
+  #timerBadge.urgent{background:#b72540;color:white;border-radius:6px}
+  #syncBtn{font-size:clamp(14px,1.2vw,19px)}
+  .toast{bottom:calc(5rem + env(safe-area-inset-bottom))}
+  .sync-modal-box{max-height:94dvh;overflow:auto}
+  .empty-hint{text-align:center;opacity:1}
+  .empty-hint strong{font-size:clamp(24px,3vw,40px)}
+  .empty-hint .text{font-size:1rem;color:#806e75}
+  .arrow-btn{width:clamp(34px,5vw,56px);height:clamp(30px,5vh,46px);font-size:1.3rem}
+  .adjust-label{font-size:1rem}
+  .win-lg .mini-btn-row .mini-btn{font-size:1.1rem;padding:.55rem 1rem}
+  .fields-wrap .field-row,.fields-wrap .field-row input[type=number]{font-size:1.2rem}
+  .score-controls .mini-btn,.teeth-header-right .mini-btn,.homework-topbar .mini-btn{font-size:.92rem;padding:.38rem .55rem}
+  .teeth-header-right,.exam-toggle-row,.exam-time-range-row,.timer-adjust-row{flex-wrap:wrap;max-width:100%}
+  .teeth-main,.score-layout,.homework-zones{min-height:155px}
+  .homework-zone-table{min-width:var(--table-width)}
+  .homework-zone-table th.item-header{white-space:normal;overflow-wrap:anywhere}
+  .teeth-celebrate{overflow:auto;justify-content:safe center}
+  .score-grid.grid-10col{grid-template-columns:repeat(10,minmax(76px,1fr))}
+  @media(max-width:1100px){
+    .score-layout:has(.score-podium-wrap:not(.hidden)) .grid-10col{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+    .homework-zones{flex-wrap:wrap}
+    .homework-zone-table{flex-basis:100%}
+  }
+  @media(max-width:900px){
+    .taskbar button,#syncBtn{flex-direction:column;font-size:14px;gap:2px;min-height:48px}
+    .taskbar .icon{font-size:19px}
+    .taskbar #timerBadge:not(:empty){font-size:13px}
+    #task-timer:has(#timerBadge:not(:empty)) .icon,.sync-long{display:none}
+    .score-grid.grid-10col,.teeth-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .score-layout{flex-direction:column}
+    .score-podium-wrap{width:100%;max-height:36%;overflow:auto}
+    .score-grid{min-height:135px}
+    .topbar{padding:.7rem;flex-wrap:wrap;gap:5px}
+  }
+  @media(max-width:480px){
+    .taskbar button,#syncBtn{font-size:13px;border-radius:9px}
+    .score-grid.grid-10col,.teeth-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .timer-adjust-row{gap:.6rem}
+    .win-header-title{font-size:1rem}
+    .win-header{padding:.3rem}
+    .teeth-header-right{gap:.15rem}
+    .reminder-item{font-size:1.3rem}
+  }
+  @media(max-height:720px){
+    .homework-zone-table td,.homework-zone-table th{padding:.2rem}
+    .grid-10col .score-card .value{font-size:2.3rem}
+    .tooth-btn{padding:.2rem}
+    .tool-panel{gap:5px;padding-block:5px}
+  }
+
+  @media(max-width:480px){
+    .homework-zone-table{min-width:100%}
+    .homework-zone-table th:first-child,.homework-zone-table td.name-cell{width:4.2rem;font-size:.8rem}
+    .homework-zone-table th,.homework-zone-table td{padding:.35rem .05rem;font-size:.9rem}
+    .grid-10col .score-card{padding-inline:.1rem;min-width:0}
+    .grid-10col .btn-row{gap:.2rem}
+    .grid-10col .score-card .name{overflow-wrap:anywhere;max-width:100%}
+    .score-grid.grid-10col{padding-inline:.4rem}
+  }
+  @media(max-width:350px){
+    .score-grid.grid-10col,.teeth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ============ Main ============ -->
+  <main class="main-area">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div>
+        <div id="todayText" class="date-text"></div>
+      </div>
+      <div id="syncStatus" class="sync-status">
+        💾 尚未儲存
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <section id="workspace" class="workspace">
+      <div id="emptyHint" class="empty-hint">
+        <div class="emoji">🧸</div>
+        <strong>班級經營工具箱</strong><div class="text">點選下方工具，隨時切換，計時不中斷。</div>
+      </div>
+    </section>
+  </main>
+  <nav class="taskbar" id="taskbar" aria-label="班級工具">
+    <button id="syncBtn" title="同步與備份" aria-label="同步與備份"><span class="icon">☁️</span><span><span class="sync-long">同步與</span>備份</span></button>
+  </nav>
+</div>
+
+<!-- ============ Sync Modal ============ -->
+<div id="syncModal" class="modal-mask hidden">
+  <div class="sync-modal-box">
+    <button id="closeSyncModal" class="win-header-btn modal-close-btn">✖️</button>
+    <div class="sync-modal-header">
+      <div class="emoji">☁️</div>
+      <div class="title">同步與備份</div>
+      <div class="desc">在學校匯出，回家匯入，資料就跟著你走～</div>
+    </div>
+    <div class="sync-modal-actions">
+      <button id="exportBtn" class="tool-btn" style="background:var(--blue)">
+        ⬇️ 匯出資料（下載 .json）
+      </button>
+      <label class="tool-btn" style="background:var(--pink)">
+        ⬆️ 匯入資料（上傳 .json）
+        <input id="importInput" type="file" accept="application/json" class="hidden">
+      </label>
+    </div>
+    <div id="lastSyncText" class="last-sync-text"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================
+   1. 全域資料狀態 classState + LocalStorage 同步
+   ============================================================ */
+const STORAGE_KEY = 'classroomToolboxState_v1';
+
+let classState = {
+  className: '我的班級',
+  students: [
+    { seat: 1, name: '小明' },
+    { seat: 2, name: '小華' },
+    { seat: 3, name: '小美' },
+    { seat: 4, name: '小強' },
+    { seat: 5, name: '小芳' }
+  ],
+  groups: ['第1組', '第2組', '第3組'],
+  scores: { individual: {}, group: {} },       // key: 座號(字串) 或 小組名稱 -> 本輪分數
+  scoreHistory: { individual: {}, group: {} }, // key: 同上 -> 累計總分（按「記錄歷史」才會累加）
+  homeworkItems: ['回家作業'],
+  homeworkRecords: {},                        // key: "座號-項目索引" -> true(已訂正) / false(未訂正)
+  examStartTime: '08:40',      // 考試開始時間 HH:MM
+  examEndTime: '09:20',        // 考試結束時間 HH:MM
+  examExpected: 30,
+  examPresent: 30,
+  examWarningEnabled: true,    // 三段式變色警示 開關
+  examChimeEnabled: true,      // 自動學校鐘聲 開關
+  examDisplayMode: 'track',    // 'track'（智慧考試追蹤／烏龜賽跑）或 'clock'（標準時鐘）
+  teethTotal: 25,              // 潔牙表右方號碼區的總人數（1~30）
+  teeth: {},                                  // { 'YYYY-MM-DD': { 號碼: true } }
+  lastUpdated: null
+};
+
+// 名單可能是舊格式（純字串陣列），統一轉換成 {seat, name} 物件陣列
+function normalizeStudents(){
+  if(!Array.isArray(classState.students)) classState.students = [];
+  classState.students = classState.students.map((s, i) => {
+    if(typeof s === 'string') return { seat: i+1, name: s };
+    return { seat: s.seat != null ? s.seat : i+1, name: s.name || '' };
+  });
+}
+
+// 確保匯入的舊資料或缺漏欄位不會讓新工具壞掉
+function ensureShape(){
+  if(!classState.scores || typeof classState.scores !== 'object' || Array.isArray(classState.scores)){
+    classState.scores = { individual:{}, group:{} };
+  }
+  if(!classState.scores.individual) classState.scores.individual = {};
+  if(!classState.scores.group) classState.scores.group = {};
+  if(!classState.scoreHistory || typeof classState.scoreHistory !== 'object' || Array.isArray(classState.scoreHistory)){
+    classState.scoreHistory = { individual:{}, group:{} };
+  }
+  if(!classState.scoreHistory.individual) classState.scoreHistory.individual = {};
+  if(!classState.scoreHistory.group) classState.scoreHistory.group = {};
+  if(!Array.isArray(classState.groups) || classState.groups.length === 0) classState.groups = ['第1組', '第2組', '第3組'];
+  if(!Array.isArray(classState.homeworkItems) || classState.homeworkItems.length === 0) classState.homeworkItems = ['回家作業'];
+  if(!classState.homeworkRecords || typeof classState.homeworkRecords !== 'object') classState.homeworkRecords = {};
+  if(typeof classState.examStartTime !== 'string') classState.examStartTime = '08:40';
+  if(typeof classState.examEndTime !== 'string') classState.examEndTime = '09:20';
+  if(typeof classState.examExpected !== 'number') classState.examExpected = 30;
+  if(typeof classState.examPresent !== 'number') classState.examPresent = classState.examExpected;
+  if(typeof classState.examWarningEnabled !== 'boolean') classState.examWarningEnabled = true;
+  if(typeof classState.examChimeEnabled !== 'boolean') classState.examChimeEnabled = true;
+  if(classState.examDisplayMode !== 'track' && classState.examDisplayMode !== 'clock') classState.examDisplayMode = 'track';
+  if(!classState.teethTotal || classState.teethTotal < 1) classState.teethTotal = 25;
+  if(classState.teethTotal > 30) classState.teethTotal = 30;
+  if(!classState.teeth || typeof classState.teeth !== 'object') classState.teeth = {};
+  normalizeStudents();
+}
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      classState = Object.assign({}, classState, JSON.parse(raw));
+    }
+  }catch(e){
+    console.error('讀取本機資料失敗', e);
+  }
+  ensureShape();
+}
+
+function saveState(){
+  classState.lastUpdated = new Date().toISOString();
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(classState));
+    updateSyncStatus();
+    showToast('💾 已自動儲存！');
+  }catch(e){
+    console.error('儲存本機資料失敗', e);
+    showToast('⚠️ 儲存失敗，請檢查瀏覽器設定');
+  }
+}
+
+// 之後各個工具（倒數計時／抽籤／加分…）都可以呼叫這個函式來改資料，
+// 例如：updateState(s => { s.scores['小明'] = (s.scores['小明']||0) + 1; });
+function updateState(mutatorFn){
+  mutatorFn(classState);
+  saveState();
+}
+
+function formatDateTime(iso){
+  if(!iso) return '尚未同步過';
+  const d = new Date(iso);
+  return d.toLocaleString('zh-TW', { hour12:false });
+}
+
+function updateSyncStatus(){
+  document.getElementById('syncStatus').innerHTML = classState.lastUpdated
+    ? `✅ 已儲存 ${formatDateTime(classState.lastUpdated).slice(5)}`
+    : '💾 尚未儲存';
+  document.getElementById('lastSyncText').innerText =
+    '上次更新時間：' + formatDateTime(classState.lastUpdated);
+}
+
+/* ============================================================
+   2. 匯出 / 匯入 JSON
+   ============================================================ */
+function exportData(){
+  const dateStr = new Date().toISOString().slice(0,10);
+  const blob = new Blob([JSON.stringify(classState, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `班級資料_${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('⬇️ 資料已匯出！');
+}
+
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try{
+      const data = JSON.parse(e.target.result);
+      classState = data;
+      ensureShape();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(classState));
+      showToast('⬆️ 匯入成功，畫面即將重新整理…');
+      setTimeout(()=> location.reload(), 700);
+    }catch(err){
+      console.error(err);
+      showToast('⚠️ 檔案格式不對喔，請確認是本工具匯出的 .json');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   3. Toast 小提示
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.innerText = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+
+/* ============================================================
+   4. 工具清單設定
+   ============================================================ */
+const TOOLS = [
+  { id:'score',     emoji:'⭐', name:'表現計分器', color:'var(--green)' },
+  { id:'teeth',     emoji:'🦷', name:'潔牙完成表', color:'var(--green)' },
+  { id:'draw',      emoji:'🎲', name:'幸運抽籤器', color:'var(--pink)'  },
+  { id:'timer',     emoji:'⏱️', name:'倒數計時器', color:'var(--blue)'  },
+  { id:'stopwatch', emoji:'⏲️', name:'正數計時器', color:'var(--blue)'  },
+  { id:'exam',      emoji:'📋', name:'考試計時器', color:'var(--pink)'  },
+  { id:'homework',  emoji:'📝', name:'作業追蹤器', color:'var(--blue)'  },
+];
+
+/* ============================================================
+   4.5 共用小工具：畫五角星、圓角矩形
+   ============================================================ */
+function drawStarShape(ctx, cx, cy, spikes, outerR, innerR){
+  let rot = Math.PI/2*3;
+  const step = Math.PI/spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for(let i=0;i<spikes;i++){
+    ctx.lineTo(cx + Math.cos(rot)*outerR, cy + Math.sin(rot)*outerR);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot)*innerR, cy + Math.sin(rot)*innerR);
+    rot += step;
+  }
+  ctx.lineTo(cx, cy - outerR);
+  ctx.closePath();
+}
+
+function drawRoundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function setupHiDPICanvas(canvas, wrap){
+  const rect = wrap.getBoundingClientRect();
+  const cssW = Math.max(1, rect.width);
+  const cssH = Math.max(1, rect.height);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, cssW, cssH };
+}
+
+function playCelebrationSound(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    const beepFreq = 1000;
+    const beepDur = 0.11;
+    const gapDur = 0.07;
+    const groupGapDur = 0.28;
+    let t = now;
+    for(let group = 0; group < 2; group++){
+      for(let i = 0; i < 4; i++){
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = beepFreq;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.22, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + beepDur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + beepDur + 0.02);
+        t += beepDur + gapDur;
+      }
+      t += groupGapDur;
+    }
+    setTimeout(() => audioCtx.close().catch(()=>{}), 2200);
+  }catch(e){
+    console.warn('無法播放提示音效', e);
+  }
+}
+
+function playCountdownDing(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.55);
+    setTimeout(() => audioCtx.close().catch(()=>{}), 700);
+  }catch(e){
+    console.warn('無法播放倒數提示音', e);
+  }
+}
+
+function playRollTickSound(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 320;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+    setTimeout(() => audioCtx.close().catch(()=>{}), 150);
+  }catch(e){ /* 忽略 */ }
+}
+
+function playWestminsterChime(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    // 西敏寺鐘聲真實音高（E大調）：1=G#4 2=F#4 3=E4 4=B3
+    const BELL = { 1: 415.30, 2: 369.99, 3: 329.63, 4: 246.94 };
+    // 整點報時的完整版本（II, III, IV, V 四組）
+    const sequences = [
+      [3,1,2,4],
+      [3,2,1,3],
+      [1,3,2,4],
+      [4,2,1,3]
+    ];
+    let t = now;
+    sequences.forEach(seq => {
+      seq.forEach((bellNum, i) => {
+        const isLast = (i === seq.length - 1);
+        const dur = isLast ? 1.3 : 0.55; // 三個短音 + 一個拉長的音（三連音+附點二分音符）
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = BELL[bellNum];
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.3, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+        t += isLast ? dur + 0.35 : 0.55;
+      });
+    });
+    setTimeout(() => audioCtx.close().catch(()=>{}), (t - now) * 1000 + 800);
+  }catch(e){
+    console.warn('無法播放鐘聲', e);
+  }
+}
+
+function playRevealChime(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    [880, 1318.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = now + i*0.09;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.35);
+    });
+    setTimeout(() => audioCtx.close().catch(()=>{}), 600);
+  }catch(e){ /* 忽略 */ }
+}
+function initTimerTool(card){
+  const canvas = card.querySelector('.tool-canvas');
+  const wrap = card.querySelector('.tool-canvas-wrap');
+  const startBtn = card.querySelector('[data-action="startpause"]');
+
+  const badge = document.getElementById('timerBadge');
+  let ctx, cssW = 0, cssH = 0;
+  let totalSeconds = 60;
+  let remainingSeconds = 60;
+  let running = false;
+  let startTs = 0;
+  let rafId = null;
+  let particles = [];
+  let celebrating = false;
+  let lastDingSecond = null;
+
+  function setupCanvas(){
+    const r = setupHiDPICanvas(canvas, wrap);
+    ctx = r.ctx; cssW = r.cssW; cssH = r.cssH;
+  }
+
+  function fmt(s){
+    s = Math.max(0, Math.ceil(s));
+    const m = Math.floor(s/60), sec = s%60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function drawBear(fraction){
+    const cx = cssW/2, cy = cssH*0.38;
+    const r = Math.max(18, Math.min(cssW, cssH) * 0.24);
+    const ringR = r + Math.max(8, r*0.22);
+
+    ctx.lineWidth = Math.max(6, r*0.16);
+    ctx.strokeStyle = '#FFE6EF';
+    ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI*2); ctx.stroke();
+
+    ctx.strokeStyle = fraction > 0.2 ? '#8AD8F0' : '#FF9FBE';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, -Math.PI/2, -Math.PI/2 + Math.PI*2*fraction);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    if(fraction > 0){
+      const ang = -Math.PI/2 + Math.PI*2*fraction;
+      ctx.strokeStyle = '#5C4B51';
+      ctx.lineWidth = Math.max(2, r*0.05);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang)*ringR, cy + Math.sin(ang)*ringR);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#D9A066';
+    ctx.beginPath(); ctx.arc(cx-r*0.75, cy-r*0.75, r*0.32, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+r*0.75, cy-r*0.75, r*0.32, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#F6D3A6';
+    ctx.beginPath(); ctx.arc(cx-r*0.75, cy-r*0.75, r*0.16, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+r*0.75, cy-r*0.75, r*0.16, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#EFC38A';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#C98A4B'; ctx.lineWidth = Math.max(2, r*0.08); ctx.stroke();
+
+    // 最後 5 秒：讓臉緩慢閃爍變色，提醒時間快到了（改用更醒目的橘紅色）
+    if(remainingSeconds > 0 && remainingSeconds <= 5){
+      const pulse = (Math.sin(performance.now()/220) + 1) / 2; // 0~1 緩慢脈動
+      ctx.globalAlpha = 0.35 + pulse*0.45;
+      ctx.fillStyle = '#FF5A3C';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = '#FBE7C8';
+    ctx.beginPath(); ctx.ellipse(cx, cy+r*0.3, r*0.44, r*0.32, 0, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#5C4B51';
+    ctx.beginPath(); ctx.arc(cx-r*0.32, cy-r*0.05, r*0.09, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+r*0.32, cy-r*0.05, r*0.09, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy+r*0.24, r*0.1, 0, Math.PI*2); ctx.fill();
+
+    ctx.lineWidth = Math.max(1.5, r*0.05);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy+r*0.32);
+    ctx.quadraticCurveTo(cx-r*0.14, cy+r*0.46, cx-r*0.24, cy+r*0.36);
+    ctx.moveTo(cx, cy+r*0.32);
+    ctx.quadraticCurveTo(cx+r*0.14, cy+r*0.46, cx+r*0.24, cy+r*0.36);
+    ctx.stroke();
+
+    // 數字時鐘（放在小熊下方，字放大並確保不超出畫布）
+    const fontSize = Math.max(34, r*1.15);
+    const textY = Math.min(cssH - fontSize*0.6, cy + ringR + Math.max(34, r*0.75));
+    ctx.fillStyle = '#5C4B51';
+    ctx.font = `800 ${fontSize}px 'Baloo 2', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fmt(remainingSeconds), cx, textY);
+  }
+
+  function spawnParticles(){
+    particles = [];
+    const cx = cssW/2, cy = cssH*0.38;
+    const colors = ['#FF9FBE','#8AD8F0','#A8E6A1','#FFD166','#C792EA'];
+    for(let i=0;i<90;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = 2 + Math.random()*6;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(angle)*speed,
+        vy: Math.sin(angle)*speed - 3,
+        rotation: Math.random()*Math.PI*2,
+        vr: (Math.random()-0.5)*0.3,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        shape: Math.random() < 0.5 ? 'star' : 'rect',
+        size: 8 + Math.random()*10,
+        life: 90 + Math.random()*40,
+        maxLife: 130
+      });
+    }
+  }
+
+  function drawParticles(){
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.rotation += p.vr; p.life -= 1;
+    });
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      const alpha = Math.max(0, p.life/p.maxLife);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      if(p.shape === 'star'){
+        drawStarShape(ctx, 0, 0, 5, p.size, p.size*0.45);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+      }
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+    if(particles.length === 0) celebrating = false;
+  }
+
+  function triggerCelebration(){
+    celebrating = true;
+    spawnParticles();
+    playCelebrationSound();
+  }
+
+  function render(){
+    ctx.clearRect(0, 0, cssW, cssH);
+    drawBear(totalSeconds > 0 ? remainingSeconds/totalSeconds : 0);
+    if(celebrating) drawParticles();
+  }
+
+  function loop(){
+    if(running){
+      const elapsed = (Date.now() - startTs)/1000;
+      remainingSeconds = Math.max(0, totalSeconds - elapsed);
+
+      const secondMark = Math.ceil(remainingSeconds);
+      if(secondMark <= 5 && secondMark >= 1 && secondMark !== lastDingSecond){
+        lastDingSecond = secondMark;
+        playCountdownDing();
+      }
+
+      if(remainingSeconds <= 0){
+        remainingSeconds = 0;
+        running = false;
+        lastDingSecond = null;
+        startBtn.textContent = '▶️ 開始';
+        triggerCelebration();
+      }
+    } else {
+      lastDingSecond = null;
+    }
+    const label = running ? fmt(remainingSeconds) : remainingSeconds===0 ? '時間到' : '';
+    if(badge.textContent!==label){
+      badge.textContent=label;
+      badge.classList.toggle('urgent', remainingSeconds<=5 && !!label);
+    }
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  card.querySelectorAll('[data-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = parseInt(btn.dataset.delta, 10);
+      remainingSeconds = Math.min(3599, Math.max(0, remainingSeconds + delta));
+      totalSeconds = Math.max(totalSeconds, remainingSeconds, 1);
+      if(running){
+        startTs = Date.now() - (totalSeconds - remainingSeconds)*1000;
+      }
+    });
+  });
+
+  startBtn.addEventListener('click', () => {
+    if(celebrating){ celebrating = false; particles = []; }
+    if(!running){
+      if(remainingSeconds <= 0){
+        remainingSeconds = totalSeconds > 0 ? totalSeconds : 60;
+        totalSeconds = remainingSeconds;
+      }
+      startTs = Date.now() - (totalSeconds - remainingSeconds)*1000;
+      running = true;
+      startBtn.textContent = '⏸️ 暫停';
+    } else {
+      running = false;
+      startBtn.textContent = '▶️ 開始';
+    }
+  });
+
+  card.querySelector('[data-action="reset"]').addEventListener('click', () => {
+    running = false; celebrating = false; particles = [];
+    remainingSeconds = totalSeconds;
+    startBtn.textContent = '▶️ 開始';
+  });
+
+  const ro = new ResizeObserver(() => setupCanvas());
+  ro.observe(wrap);
+  setupCanvas();
+  loop();
+
+  return {
+    destroy(){
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    }
+  };
+}
+
+/* ============================================================
+   4.65 ⏲️ 正數計時器（碼表，格式沿用小熊時鐘設計）
+   ============================================================ */
+function initStopwatchTool(card){
+  const canvas = card.querySelector('.tool-canvas');
+  const wrap = card.querySelector('.tool-canvas-wrap');
+  const startBtn = card.querySelector('[data-action="startpause"]');
+
+  let ctx, cssW = 0, cssH = 0;
+  let elapsedSeconds = 0;
+  let running = false;
+  let startTs = 0;
+  let rafId = null;
+
+  function setupCanvas(){
+    const r = setupHiDPICanvas(canvas, wrap);
+    ctx = r.ctx; cssW = r.cssW; cssH = r.cssH;
+  }
+
+  function fmt(s){
+    s = Math.max(0, Math.floor(s));
+    const m = Math.floor(s/60), sec = s%60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function drawCat(){
+    const cx = cssW/2, cy = cssH*0.4;
+    const r = Math.max(18, Math.min(cssW, cssH) * 0.24);
+    const ringR = r + Math.max(8, r*0.22);
+    const fraction = (elapsedSeconds % 60) / 60; // 每分鐘繞一圈，給老師一個「正在走」的視覺回饋
+
+    ctx.lineWidth = Math.max(6, r*0.16);
+    ctx.strokeStyle = '#FFE6EF';
+    ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI*2); ctx.stroke();
+
+    ctx.strokeStyle = '#C792EA';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, -Math.PI/2, -Math.PI/2 + Math.PI*2*fraction);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    if(running){
+      const ang = -Math.PI/2 + Math.PI*2*fraction;
+      ctx.strokeStyle = '#5C4B51';
+      ctx.lineWidth = Math.max(2, r*0.05);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang)*ringR, cy + Math.sin(ang)*ringR);
+      ctx.stroke();
+    }
+
+    // 三角耳朵
+    function earTri(sign){
+      const baseOuterX = cx + sign*r*0.78, baseOuterY = cy - r*0.58;
+      const baseInnerX = cx + sign*r*0.22, baseInnerY = cy - r*0.9;
+      const tipX = cx + sign*r*0.48, tipY = cy - r*1.28;
+      ctx.fillStyle = '#F0DCC0';
+      ctx.beginPath();
+      ctx.moveTo(baseOuterX, baseOuterY);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(baseInnerX, baseInnerY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#D9BFA0'; ctx.lineWidth = Math.max(1.5, r*0.04); ctx.stroke();
+
+      const lerp = (a,b,t) => a + (b-a)*t;
+      const midX = (baseOuterX+baseInnerX+tipX)/3, midY = (baseOuterY+baseInnerY+tipY)/3;
+      ctx.fillStyle = '#FFC9DA';
+      ctx.beginPath();
+      ctx.moveTo(lerp(midX, baseOuterX, 0.6), lerp(midY, baseOuterY, 0.6));
+      ctx.lineTo(lerp(midX, tipX, 0.6), lerp(midY, tipY, 0.6));
+      ctx.lineTo(lerp(midX, baseInnerX, 0.6), lerp(midY, baseInnerY, 0.6));
+      ctx.closePath();
+      ctx.fill();
+    }
+    earTri(-1);
+    earTri(1);
+
+    // 頭
+    ctx.fillStyle = '#FFF3E2';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#D9BFA0'; ctx.lineWidth = Math.max(2, r*0.08); ctx.stroke();
+
+    // 腮紅
+    ctx.fillStyle = 'rgba(255,159,190,0.55)';
+    ctx.beginPath(); ctx.ellipse(cx-r*0.42, cy+r*0.16, r*0.15, r*0.1, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+r*0.42, cy+r*0.16, r*0.15, r*0.1, 0, 0, Math.PI*2); ctx.fill();
+
+    // 鬍鬚
+    ctx.strokeStyle = 'rgba(92,75,81,0.55)';
+    ctx.lineWidth = Math.max(1, r*0.025);
+    [-1, 1].forEach(side => {
+      for(let i=0;i<3;i++){
+        const y0 = cy + r*0.12 + i*r*0.07;
+        ctx.beginPath();
+        ctx.moveTo(cx + side*r*0.28, y0);
+        ctx.lineTo(cx + side*r*0.8, y0 - i*r*0.03);
+        ctx.stroke();
+      }
+    });
+
+    // 眼睛
+    ctx.fillStyle = '#5C4B51';
+    ctx.beginPath(); ctx.arc(cx-r*0.28, cy-r*0.06, r*0.08, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+r*0.28, cy-r*0.06, r*0.08, 0, Math.PI*2); ctx.fill();
+
+    // 鼻子（小三角形）
+    ctx.fillStyle = '#FF9FBE';
+    ctx.beginPath();
+    ctx.moveTo(cx-r*0.06, cy+r*0.12);
+    ctx.lineTo(cx+r*0.06, cy+r*0.12);
+    ctx.lineTo(cx, cy+r*0.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // 嘴巴（貓咪 w 型微笑）
+    ctx.strokeStyle = '#5C4B51';
+    ctx.lineWidth = Math.max(1.5, r*0.045);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy+r*0.2);
+    ctx.lineTo(cx, cy+r*0.26);
+    ctx.moveTo(cx, cy+r*0.26);
+    ctx.quadraticCurveTo(cx-r*0.1, cy+r*0.32, cx-r*0.2, cy+r*0.24);
+    ctx.moveTo(cx, cy+r*0.26);
+    ctx.quadraticCurveTo(cx+r*0.1, cy+r*0.32, cx+r*0.2, cy+r*0.24);
+    ctx.stroke();
+
+    // 指針已改到圓環繪製後方（與小熊一致），此處不再重複繪製
+
+    const fontSize = Math.max(34, r*1.15);
+    const textY = Math.min(cssH - fontSize*0.6, cy + ringR + Math.max(34, r*0.75));
+    ctx.fillStyle = '#5C4B51';
+    ctx.font = `800 ${fontSize}px 'Baloo 2', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fmt(elapsedSeconds), cx, textY);
+  }
+
+  function render(){
+    ctx.clearRect(0, 0, cssW, cssH);
+    drawCat();
+  }
+
+  function loop(){
+    if(running){
+      elapsedSeconds = (Date.now() - startTs)/1000;
+    }
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', () => {
+    if(!running){
+      startTs = Date.now() - elapsedSeconds*1000;
+      running = true;
+      startBtn.textContent = '⏸️ 暫停';
+    } else {
+      running = false;
+      startBtn.textContent = '▶️ 開始';
+    }
+  });
+
+  card.querySelector('[data-action="reset"]').addEventListener('click', () => {
+    running = false;
+    elapsedSeconds = 0;
+    startBtn.textContent = '▶️ 開始';
+  });
+
+  const ro = new ResizeObserver(() => setupCanvas());
+  ro.observe(wrap);
+  setupCanvas();
+  loop();
+
+  return {
+    destroy(){
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    }
+  };
+}
+
+/* ============================================================
+   4.7 🎲 幸運抽籤器（拉霸滾動 + Pop-up 特效，HDPI 優化）
+   ============================================================ */
+function initDrawTool(card){
+  const canvas = card.querySelector('.tool-canvas');
+  const wrap = card.querySelector('.tool-canvas-wrap');
+  const totalInput = card.querySelector('.input-total');
+  const countInput = card.querySelector('.input-count');
+  const drawBtn = card.querySelector('[data-action="draw"]');
+  const resetHistoryBtn = card.querySelector('[data-action="reset-history"]');
+  const resultsEl = card.querySelector('.draw-results');
+  const historyEl = card.querySelector('.draw-history');
+
+  let ctx, cssW = 0, cssH = 0;
+  let rafId = null;
+  let rolling = false;
+  let drawnNumbers = new Set(); // 已抽過的號碼（清空紀錄前不會再被抽到）
+
+  function renderHistory(){
+    historyEl.innerHTML = '';
+    if(drawnNumbers.size === 0){
+      const empty = document.createElement('div');
+      empty.className = 'placeholder-note';
+      empty.textContent = '（尚未抽過）';
+      historyEl.appendChild(empty);
+      return;
+    }
+    [...drawnNumbers].sort((a,b) => a-b).forEach(n => {
+      const chip = document.createElement('div');
+      chip.className = 'mini-btn';
+      chip.style.background = 'var(--blue)';
+      chip.textContent = `${String(n).padStart(2,'0')} 號`;
+      historyEl.appendChild(chip);
+    });
+  }
+
+  function setupCanvas(){
+    const r = setupHiDPICanvas(canvas, wrap);
+    ctx = r.ctx; cssW = r.cssW; cssH = r.cssH;
+    drawStatic('?');
+  }
+
+  function frameBox(){
+    ctx.fillStyle = '#FFFFFF';
+    drawRoundRect(ctx, cssW*0.08, cssH*0.12, cssW*0.84, cssH*0.76, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#FF9FBE';
+    ctx.lineWidth = 4;
+    drawRoundRect(ctx, cssW*0.08, cssH*0.12, cssW*0.84, cssH*0.76, 22);
+    ctx.stroke();
+  }
+
+  function drawStatic(text, scale=1){
+    ctx.clearRect(0, 0, cssW, cssH);
+    frameBox();
+    const cx = cssW/2, cy = cssH/2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#5C4B51';
+    ctx.font = `800 ${Math.min(cssW, cssH)*0.34}px 'Baloo 2', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function easeOutCubic(t){ return 1 - Math.pow(1-t, 3); }
+
+  function rollTo(target, poolMax){
+    return new Promise(resolve => {
+      const N = 30;
+      const reel = [];
+      for(let i=0;i<N-1;i++) reel.push(1 + Math.floor(Math.random()*poolMax));
+      reel.push(target);
+      const duration = 1800;
+      const start = performance.now();
+      const cx = cssW/2, cy = cssH/2;
+      const rowH = Math.min(cssW, cssH) * 0.34;
+      let lastTickIndex = -1;
+
+      function frame(now){
+        const t = Math.min(1, (now-start)/duration);
+        const eased = easeOutCubic(t);
+        const pos = eased * (N-1);
+        const baseIndex = Math.floor(pos);
+        const frac = pos - baseIndex;
+
+        if(baseIndex !== lastTickIndex){
+          lastTickIndex = baseIndex;
+          playRollTickSound();
+        }
+
+        ctx.clearRect(0, 0, cssW, cssH);
+        frameBox();
+        ctx.save();
+        drawRoundRect(ctx, cssW*0.08, cssH*0.12, cssW*0.84, cssH*0.76, 22);
+        ctx.clip();
+        for(let k=-1; k<=2; k++){
+          const idx = Math.min(N-1, Math.max(0, baseIndex+k));
+          const y = cy + (k - 1 - frac) * rowH;
+          const dist = Math.abs(k - 1 - frac);
+          const alpha = Math.max(0.12, 1 - dist*0.7);
+          const fontScale = Math.max(0.45, 1 - dist*0.38);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#5C4B51';
+          ctx.font = `800 ${Math.min(cssW, cssH)*0.32*fontScale}px 'Baloo 2', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(reel[idx]).padStart(2,'0'), cx, y);
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+
+        if(t < 1){
+          rafId = requestAnimationFrame(frame);
+        } else {
+          resolve();
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    });
+  }
+
+  function popReveal(number){
+    return new Promise(resolve => {
+      playRevealChime();
+      const duration = 500;
+      const start = performance.now();
+      const text = String(number).padStart(2,'0');
+      function frame(now){
+        const t = Math.min(1, (now-start)/duration);
+        let scale;
+        if(t < 0.6) scale = 1 + (t/0.6)*0.35;
+        else scale = 1.35 - ((t-0.6)/0.4)*0.35;
+        drawStatic(text, scale);
+        if(t < 1) rafId = requestAnimationFrame(frame);
+        else resolve();
+      }
+      rafId = requestAnimationFrame(frame);
+    });
+  }
+
+  async function startDraw(){
+    if(rolling) return;
+    const total = Math.max(1, Math.min(30, parseInt(totalInput.value, 10) || 30));
+    let count = Math.max(1, Math.min(5, parseInt(countInput.value, 10) || 1));
+    totalInput.value = total;
+
+    const availablePool = Array.from({length: total}, (_, i) => i+1).filter(n => !drawnNumbers.has(n));
+
+    if(availablePool.length === 0){
+      showToast('⚠️ 全班都已經抽過囉，請先「清空紀錄」再繼續！');
+      return;
+    }
+    if(count > availablePool.length){
+      count = availablePool.length;
+      showToast(`⚠️ 剩餘可抽人數不足，已自動調整為 ${count} 人`);
+    }
+    countInput.value = count;
+
+    const pool = availablePool.slice();
+    const picked = [];
+    for(let i=0;i<count;i++){
+      const idx = Math.floor(Math.random()*pool.length);
+      picked.push(pool.splice(idx,1)[0]);
+    }
+
+    rolling = true;
+    drawBtn.disabled = true;
+    resultsEl.innerHTML = '';
+
+    for(const num of picked){
+      await rollTo(num, total);
+      await popReveal(num);
+      drawnNumbers.add(num);
+      const chip = document.createElement('div');
+      chip.className = 'mini-btn';
+      chip.style.background = 'var(--green)';
+      chip.textContent = `🎉 ${String(num).padStart(2,'0')} 號`;
+      resultsEl.appendChild(chip);
+      renderHistory();
+      await new Promise(r => setTimeout(r, 350));
+    }
+
+    rolling = false;
+    drawBtn.disabled = false;
+  }
+
+  drawBtn.addEventListener('click', startDraw);
+
+  resetHistoryBtn.addEventListener('click', () => {
+    if(rolling) return;
+    drawnNumbers.clear();
+    resultsEl.innerHTML = '';
+    renderHistory();
+    showToast('🔄 已清空抽籤紀錄！');
+  });
+
+  renderHistory();
+
+  const ro = new ResizeObserver(() => setupCanvas());
+  ro.observe(wrap);
+  setupCanvas();
+
+  return {
+    destroy(){
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    }
+  };
+}
+
+/* ============================================================
+   4.8 共用小工具：文字轉義、名單解析
+   ============================================================ */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+
+function parseRosterLines(text){
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map((line, i) => {
+    const m = line.match(/^(\d+)[\s,、.]+(.*)$/);
+    if(m) return { seat: parseInt(m[1], 10), name: m[2].trim() || `第${m[1]}號` };
+    const n = line.match(/^(\d+)$/);
+    if(n) return { seat: parseInt(n[1], 10), name: `第${n[1]}號` };
+    return { seat: i+1, name: line };
+  });
+}
+
+function parseListLines(text){
+  return text.split('\n').map(l => l.trim()).filter(Boolean);
+}
+
+function sortedStudents(){
+  return classState.students.slice().sort((a,b) => a.seat - b.seat);
+}
+
+/* ============================================================
+   4.9 ⭐ 表現計分器（個人／小組切換 + Canvas 金幣星星特效）
+   ============================================================ */
+function initScoreTool(card){
+  const tabButtons = card.querySelectorAll('.score-tabs button');
+  const toggleBtn = card.querySelector('[data-action="toggle-roster"]');
+  const editor = card.querySelector('.roster-editor');
+  const individualEditor = card.querySelector('.individual-editor');
+  const groupEditor = card.querySelector('.group-editor');
+  const studentsInput = card.querySelector('.students-input');
+  const groupsInput = card.querySelector('.groups-input');
+  const saveBtn = card.querySelector('[data-action="save-roster"]');
+  const grid = card.querySelector('.score-grid');
+  const podium = card.querySelector('.score-podium');
+  const podiumWrap = card.querySelector('.score-podium-wrap');
+  const podiumConfettiCanvas = card.querySelector('.podium-confetti-canvas');
+  const individualOnlyBtns = card.querySelectorAll('.individual-only');
+
+  let currentTab = 'individual';
+  const activeBursts = new Set();
+
+  function spawnBurst(canvas){
+    const { ctx, cssW, cssH } = setupHiDPICanvas(canvas, canvas);
+    const particles = [];
+    for(let i=0;i<14;i++){
+      particles.push({
+        x: cssW/2 + (Math.random()-0.5)*24,
+        y: cssH*0.82,
+        vx: (Math.random()-0.5)*1.8,
+        vy: -(2 + Math.random()*2.4),
+        rotation: Math.random()*Math.PI*2,
+        vr: (Math.random()-0.5)*0.3,
+        isCoin: Math.random() < 0.5,
+        size: 9 + Math.random()*7,
+        life: 42 + Math.random()*18,
+        maxLife: 60
+      });
+    }
+    function frame(){
+      ctx.clearRect(0, 0, cssW, cssH);
+      let alive = false;
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rotation += p.vr; p.life -= 1;
+        if(p.life > 0){
+          alive = true;
+          const alpha = Math.max(0, p.life/p.maxLife);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = alpha;
+          if(p.isCoin){
+            ctx.fillStyle = '#FFD166';
+            ctx.beginPath(); ctx.arc(0, 0, p.size*0.5, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#E8A93C'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#FFF3C4';
+            ctx.font = `${p.size*0.5}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          } else {
+            ctx.fillStyle = '#FFB37B';
+            drawStarShape(ctx, 0, 0, 5, p.size*0.5, p.size*0.22);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+      ctx.globalAlpha = 1;
+      if(alive){
+        const raf = requestAnimationFrame(frame);
+        activeBursts.add(raf);
+      }
+    }
+    const raf = requestAnimationFrame(frame);
+    activeBursts.add(raf);
+  }
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    const isIndividual = currentTab === 'individual';
+    grid.classList.toggle('grid-10col', isIndividual);
+    grid.classList.toggle('group-mode', !isIndividual);
+    const scoreMap = classState.scores[currentTab];
+    const items = isIndividual ? sortedStudents() : classState.groups;
+
+    if(items.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'placeholder-note';
+      empty.textContent = isIndividual ? '（尚未設定名單，點上方「設定名單」新增）' : '（尚未設定小組，點上方「設定名單」新增）';
+      grid.appendChild(empty);
+      return;
+    }
+
+    // 找出本輪最高分（>0 才給皇冠，避免大家都 0 分時全部戴皇冠）
+    let topScore = 0;
+    items.forEach(item => {
+      const key = isIndividual ? String(item.seat) : item;
+      const s = scoreMap[key] || 0;
+      if(s > topScore) topScore = s;
+    });
+
+    items.forEach(item => {
+      const key = isIndividual ? String(item.seat) : item;
+      const label = isIndividual ? `${item.seat}號 ${escapeHtml(item.name)}` : escapeHtml(item);
+      const score = scoreMap[key] || 0;
+      const isChampion = topScore > 0 && score === topScore;
+
+      const cardEl = document.createElement('div');
+      cardEl.className = 'score-card';
+      cardEl.innerHTML = `
+        ${isChampion ? '<div class="crown">👑</div>' : ''}
+        <canvas class="burst-canvas"></canvas>
+        <div class="name">${label}</div>
+        <div class="value">${score}</div>
+        <div class="btn-row">
+          <button class="minus">－</button>
+          <button class="plus">＋</button>
+        </div>
+      `;
+      const valueEl = cardEl.querySelector('.value');
+      const burstCanvas = cardEl.querySelector('.burst-canvas');
+
+      cardEl.querySelector('.plus').addEventListener('click', () => {
+        updateState(s => {
+          s.scores[currentTab][key] = (s.scores[currentTab][key] || 0) + 1;
+        });
+        valueEl.textContent = classState.scores[currentTab][key];
+        spawnBurst(burstCanvas);
+        renderGrid(); // 分數可能改變榜首，重新渲染以更新皇冠
+      });
+      cardEl.querySelector('.minus').addEventListener('click', () => {
+        updateState(s => {
+          s.scores[currentTab][key] = (s.scores[currentTab][key] || 0) - 1;
+        });
+        valueEl.textContent = classState.scores[currentTab][key];
+        renderGrid();
+      });
+
+      grid.appendChild(cardEl);
+    });
+  }
+
+  function renderPodium(animate){
+    const isIndividual = currentTab === 'individual';
+    let ranked;
+    if(isIndividual){
+      ranked = sortedStudents()
+        .map(st => ({ key: String(st.seat), label: `${st.seat}號 ${st.name}`, total: classState.scoreHistory.individual[String(st.seat)] || 0 }))
+        .filter(r => r.total > 0)
+        .sort((a,b) => b.total - a.total)
+        .slice(0, 5);
+    } else {
+      ranked = classState.groups
+        .map(g => ({ key: g, label: g, total: classState.scoreHistory.group[g] || 0 }))
+        .filter(r => r.total > 0)
+        .sort((a,b) => b.total - a.total)
+        .slice(0, 6);
+    }
+
+    if(ranked.length === 0){
+      podium.innerHTML = '';
+      return;
+    }
+
+    const medals = ['🥇','🥈','🥉'];
+    const title = isIndividual ? '🏆 個人累計榮譽榜（前5名）' : '🏆 小組累計榮譽榜（前6名）';
+    let html = `<div class="podium-title">${title}</div><div class="podium-list${animate ? ' reveal' : ''}">`;
+    ranked.forEach((r, i) => {
+      const medal = medals[i] || `${i+1}`;
+      const delay = animate ? ` style="animation-delay:${i*140}ms"` : '';
+      html += `<div class="podium-row rank-${i+1}"${delay}><span class="podium-medal">${medal}</span><span class="podium-name">${escapeHtml(r.label)}</span><span class="podium-score">${r.total} 分</span></div>`;
+    });
+    html += '</div>';
+    podium.innerHTML = html;
+  }
+
+  card.querySelector('[data-action="add-all"]').addEventListener('click', () => {
+    const isIndividual = currentTab === 'individual';
+    const items = isIndividual ? sortedStudents() : classState.groups;
+    updateState(s => {
+      items.forEach(item => {
+        const key = isIndividual ? String(item.seat) : item;
+        s.scores[currentTab][key] = (s.scores[currentTab][key] || 0) + 1;
+      });
+    });
+    renderGrid();
+    showToast('➕ 全班都加了 1 分！');
+  });
+
+  card.querySelector('[data-action="reset-scores"]').addEventListener('click', () => {
+    updateState(s => {
+      s.scores[currentTab] = {};
+    });
+    renderGrid();
+    showToast(currentTab === 'individual' ? '🔄 個人本輪分數已歸零！' : '🔄 小組本輪分數已歸零！');
+  });
+
+  card.querySelector('[data-action="toggle-podium"]').addEventListener('click', () => {
+    const willShow = podiumWrap.classList.contains('hidden');
+    podiumWrap.classList.toggle('hidden', !willShow);
+    if(willShow) renderPodium();
+  });
+
+  function burstPodiumConfetti(){
+    const { ctx, cssW, cssH } = setupHiDPICanvas(podiumConfettiCanvas, podiumWrap);
+    const colors = ['#FFD166', '#FF9FBE', '#8AD8F0', '#A8E6A1', '#C792EA'];
+    const particles = [];
+    for(let i=0;i<60;i++){
+      particles.push({
+        x: cssW/2 + (Math.random()-0.5)*cssW*0.6,
+        y: -10 - Math.random()*cssH*0.4,
+        vx: (Math.random()-0.5)*1.6,
+        vy: 1.5 + Math.random()*2.5,
+        rotation: Math.random()*Math.PI*2,
+        vr: (Math.random()-0.5)*0.25,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        shape: Math.random() < 0.5 ? 'star' : 'rect',
+        size: 6 + Math.random()*7,
+        life: 110 + Math.random()*50,
+        maxLife: 160
+      });
+    }
+    function frame(){
+      ctx.clearRect(0, 0, cssW, cssH);
+      let alive = false;
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.rotation += p.vr; p.life -= 1;
+        if(p.life > 0 && p.y < cssH + 20){
+          alive = true;
+          const alpha = Math.max(0, p.life/p.maxLife);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          if(p.shape === 'star'){
+            drawStarShape(ctx, 0, 0, 5, p.size*0.5, p.size*0.22);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+          }
+          ctx.restore();
+        }
+      });
+      ctx.globalAlpha = 1;
+      if(alive) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  card.querySelector('[data-action="accumulate-history"]').addEventListener('click', () => {
+    updateState(s => {
+      sortedStudents().forEach(st => {
+        const key = String(st.seat);
+        const add = s.scores.individual[key] || 0;
+        s.scoreHistory.individual[key] = (s.scoreHistory.individual[key] || 0) + add;
+      });
+    });
+    podiumWrap.classList.remove('hidden');
+    renderPodium(true);
+    burstPodiumConfetti();
+    showToast('💾🏆 本週分數已累計，榮譽榜更新囉！');
+  });
+
+  card.querySelector('[data-action="reset-history"]').addEventListener('click', () => {
+    updateState(s => { s.scoreHistory.individual = {}; });
+    renderPodium();
+    showToast('🗑️ 個人榮譽榜已重置！');
+  });
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTab = btn.dataset.tab;
+      tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+      const isIndividual = currentTab === 'individual';
+      individualOnlyBtns.forEach(b => b.classList.toggle('hidden', !isIndividual));
+      if(!isIndividual) podiumWrap.classList.add('hidden');
+      renderGrid();
+      renderPodium();
+    });
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    const willShow = editor.classList.contains('hidden');
+    editor.classList.toggle('hidden');
+    if(willShow){
+      studentsInput.value = sortedStudents().map(s => `${s.seat} ${s.name}`).join('\n');
+      groupsInput.value = classState.groups.join('\n');
+    }
+  });
+
+  card.querySelectorAll('.score-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      individualEditor.classList.toggle('hidden', btn.dataset.tab !== 'individual');
+      groupEditor.classList.toggle('hidden', btn.dataset.tab !== 'group');
+    });
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const students = parseRosterLines(studentsInput.value);
+    const groups = parseListLines(groupsInput.value);
+    updateState(s => {
+      if(students.length) s.students = students;
+      if(groups.length) s.groups = groups;
+    });
+    editor.classList.add('hidden');
+    renderGrid();
+    showToast('💾 名單已更新！');
+  });
+
+  renderGrid();
+  renderPodium();
+
+  return {
+    refresh(){ renderGrid(); renderPodium(); },
+    destroy(){
+      activeBursts.forEach(id => cancelAnimationFrame(id));
+      activeBursts.clear();
+    }
+  };
+}
+
+/* ============================================================
+   4.10 📝 作業追蹤器（表格勾叉、篩選未完成、匯出匯入）
+   ============================================================ */
+function initHomeworkTool(card){
+  const toggleBtn = card.querySelector('[data-action="toggle-roster"]');
+  const editor = card.querySelector('.roster-editor');
+  const studentsInput = card.querySelector('.students-input');
+  const itemsInput = card.querySelector('.items-input');
+  const saveBtn = card.querySelector('[data-action="save-roster"]');
+  const zonesWrap = card.querySelector('.homework-zones');
+  const filterBtn = card.querySelector('[data-action="toggle-filter"]');
+  const importInput = card.querySelector('.import-input');
+
+  let showOnlyUnfinished = false;
+
+  function renderTable(){
+    const students = sortedStudents();
+    const items = classState.homeworkItems;
+    zonesWrap.style.setProperty('--table-width',(6+items.length*2.4)+'rem');
+
+    if(students.length === 0 || items.length === 0){
+      zonesWrap.innerHTML = `<div class="placeholder-note">（請先點上方「設定名單／作業項目」新增資料）</div>`;
+      return;
+    }
+
+    // 分成三區，一區最多10位學生（例如 9欄11列：1欄座號姓名 + 最多8項作業，1列標題 + 最多10列學生）
+    const zones = [students.slice(0,10), students.slice(10,20), students.slice(20,30)];
+
+    let html = '';
+    zones.forEach((zoneStudents, zoneIdx) => {
+      if(zoneStudents.length === 0) return;
+      let rows = zoneStudents;
+      if(showOnlyUnfinished){
+        rows = rows.filter(st => items.some((_, idx) => !classState.homeworkRecords[`${st.seat}-${idx}`]));
+      }
+      html += `<table class="homework-zone-table"><thead><tr><th>座號/姓名</th>`;
+      items.forEach((it, idx) => {
+        html += `<th class="item-header" data-idx="${idx}" data-zone="${zoneIdx}" title="點擊切換這一區的「${escapeHtml(it)}」全勾／全叉">${escapeHtml(it)}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+      if(rows.length === 0){
+        html += `<tr><td colspan="${items.length+1}" class="placeholder-note">🎉</td></tr>`;
+      } else {
+        rows.forEach(st => {
+          html += `<tr><td class="name-cell">${String(st.seat).padStart(2,'0')} ${escapeHtml(st.name)}</td>`;
+          items.forEach((_, idx) => {
+            const done = !!classState.homeworkRecords[`${st.seat}-${idx}`];
+            html += `<td class="homework-cell ${done ? 'done':'undone'}" data-seat="${st.seat}" data-idx="${idx}">${done ? '✅' : '❌'}</td>`;
+          });
+          html += '</tr>';
+        });
+      }
+      html += '</tbody></table>';
+    });
+    zonesWrap.innerHTML = html || `<div class="placeholder-note">（尚無學生資料）</div>`;
+  }
+
+  zonesWrap.addEventListener('click', (e) => {
+    const header = e.target.closest('.item-header');
+    if(header){
+      const idx = parseInt(header.dataset.idx, 10);
+      const zoneIdx = parseInt(header.dataset.zone, 10);
+      const zoneStudents = sortedStudents().slice(zoneIdx*10, zoneIdx*10+10);
+      const allDone = zoneStudents.length > 0 && zoneStudents.every(st => !!classState.homeworkRecords[`${st.seat}-${idx}`]);
+      updateState(s => {
+        zoneStudents.forEach(st => { s.homeworkRecords[`${st.seat}-${idx}`] = !allDone; });
+      });
+      renderTable();
+      return;
+    }
+    const cell = e.target.closest('.homework-cell');
+    if(!cell) return;
+    const key = `${cell.dataset.seat}-${cell.dataset.idx}`;
+    updateState(s => { s.homeworkRecords[key] = !s.homeworkRecords[key]; });
+    renderTable();
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    const willShow = editor.classList.contains('hidden');
+    editor.classList.toggle('hidden');
+    if(willShow){
+      studentsInput.value = sortedStudents().map(s => `${s.seat} ${s.name}`).join('\n');
+      itemsInput.value = classState.homeworkItems.join('\n');
+    }
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const students = parseRosterLines(studentsInput.value);
+    const items = parseListLines(itemsInput.value);
+    updateState(s => {
+      if(students.length) s.students = students;
+      if(items.length) s.homeworkItems = items;
+    });
+    editor.classList.add('hidden');
+    renderTable();
+    showToast('💾 設定已更新！');
+  });
+
+  card.querySelector('[data-action="fill-done"]').addEventListener('click', () => {
+    updateState(s => {
+      sortedStudents().forEach(st => {
+        s.homeworkItems.forEach((_, idx) => { s.homeworkRecords[`${st.seat}-${idx}`] = true; });
+      });
+    });
+    renderTable();
+  });
+
+  card.querySelector('[data-action="fill-undone"]').addEventListener('click', () => {
+    updateState(s => {
+      sortedStudents().forEach(st => {
+        s.homeworkItems.forEach((_, idx) => { s.homeworkRecords[`${st.seat}-${idx}`] = false; });
+      });
+    });
+    renderTable();
+  });
+
+  filterBtn.addEventListener('click', () => {
+    showOnlyUnfinished = !showOnlyUnfinished;
+    filterBtn.classList.toggle('primary', showOnlyUnfinished);
+    filterBtn.textContent = showOnlyUnfinished ? '🔍 顯示全部' : '🔍 只顯示尚未完成';
+    renderTable();
+  });
+
+  card.querySelector('[data-action="export"]').addEventListener('click', exportData);
+  importInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file) importData(file);
+  });
+
+  renderTable();
+
+  return {refresh:renderTable, destroy(){}};
+}
+
+/* ============================================================
+   4.11 📋 考試計時器（小烏龜爬向終點旗，最後5分鐘閃紅警示）
+   ============================================================ */
+function initExamTool(card){
+  const canvas = card.querySelector('.tool-canvas');
+  const wrap = card.querySelector('.exam-canvas-wrap');
+  const startInput = card.querySelector('.exam-start-input');
+  const endInput = card.querySelector('.exam-end-input');
+  const expectedInput = card.querySelector('.exam-expected-input');
+  const presentInput = card.querySelector('.exam-present-input');
+  const absentDisplay = card.querySelector('.exam-absent-display');
+  const warningBtn = card.querySelector('[data-toggle="warning"]');
+  const chimeBtn = card.querySelector('[data-toggle="chime"]');
+  const displayBtn = card.querySelector('[data-toggle="display"]');
+
+  let ctx, cssW = 0, cssH = 0;
+  let rafId = null;
+  let chimedForThisEnd = false; // 避免同一次結束時間重複播放鐘聲
+  let attendanceSaveTimer = null;
+  let timeSaveTimer = null;
+
+  startInput.value = classState.examStartTime || '08:40';
+  endInput.value = classState.examEndTime || '09:20';
+  expectedInput.value = classState.examExpected;
+  presentInput.value = classState.examPresent;
+
+  function updateAbsentDisplay(){
+    const expected = parseInt(expectedInput.value, 10) || 0;
+    const present = parseInt(presentInput.value, 10) || 0;
+    absentDisplay.textContent = `缺考 ${Math.max(0, expected - present)} 人`;
+  }
+  updateAbsentDisplay();
+
+  function saveAttendance(){
+    clearTimeout(attendanceSaveTimer);
+    attendanceSaveTimer = setTimeout(() => {
+      updateState(s => {
+        s.examExpected = parseInt(expectedInput.value, 10) || 0;
+        s.examPresent = parseInt(presentInput.value, 10) || 0;
+      });
+    }, 400);
+  }
+  expectedInput.addEventListener('input', () => { updateAbsentDisplay(); saveAttendance(); });
+  presentInput.addEventListener('input', () => { updateAbsentDisplay(); saveAttendance(); });
+
+  function saveTimeRange(){
+    clearTimeout(timeSaveTimer);
+    timeSaveTimer = setTimeout(() => {
+      updateState(s => {
+        s.examStartTime = startInput.value || '08:40';
+        s.examEndTime = endInput.value || '09:20';
+      });
+      chimedForThisEnd = false; // 時間重新設定後，允許再次於新的結束時刻播放鐘聲
+    }, 400);
+  }
+  startInput.addEventListener('input', saveTimeRange);
+  endInput.addEventListener('input', saveTimeRange);
+
+  function syncToggleButtons(){
+    warningBtn.classList.toggle('active', classState.examWarningEnabled);
+    chimeBtn.classList.toggle('active', classState.examChimeEnabled);
+    displayBtn.classList.toggle('active', classState.examDisplayMode === 'track');
+    displayBtn.title = classState.examDisplayMode === 'track'
+      ? '時間顯示切換｜目前：智慧考試追蹤（點擊切換成標準時鐘）'
+      : '時間顯示切換｜目前：標準時鐘（點擊切換成智慧考試追蹤）';
+    if(!classState.examWarningEnabled){ wrap.classList.remove('warning', 'warn-yellow'); }
+  }
+  syncToggleButtons();
+
+  function setupCanvas(){
+    const r = setupHiDPICanvas(canvas, wrap);
+    ctx = r.ctx; cssW = r.cssW; cssH = r.cssH;
+  }
+
+  function fmt(s){
+    s = Math.max(0, Math.ceil(s));
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    if(h > 0) return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function parseTimeToday(hhmm){
+    const parts = (hhmm || '00:00').split(':');
+    const h = parseInt(parts[0], 10) || 0;
+    const m = parseInt(parts[1], 10) || 0;
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  }
+
+  function getExamWindow(){
+    const start = parseTimeToday(startInput.value);
+    let end = parseTimeToday(endInput.value);
+    if(end <= start) end = new Date(end.getTime() + 24*3600*1000); // 避免結束時間設定得比開始早時出現負數
+    return { start, end };
+  }
+
+  function drawClockMode(){
+    ctx.clearRect(0, 0, cssW, cssH);
+    const now = new Date();
+    const timeStr = String(now.getHours()).padStart(2,'0') + ':' +
+                    String(now.getMinutes()).padStart(2,'0');
+    ctx.fillStyle = '#5C4B51';
+    ctx.font = `700 ${Math.max(14, cssH*0.12)}px 'Baloo 2', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('🕐 目前時間', cssW/2, cssH*0.26);
+    ctx.font = `800 ${Math.max(48, cssH*0.5)}px 'Baloo 2', sans-serif`;
+    ctx.fillText(timeStr, cssW/2, cssH*0.68);
+  }
+
+  function drawTrackMode(){
+    ctx.clearRect(0, 0, cssW, cssH);
+    const { start, end } = getExamWindow();
+    const now = new Date();
+    const totalMs = end - start;
+    const trackY = cssH * 0.9;
+    const padding = cssW * 0.1;
+    const trackW = cssW - padding*2;
+
+    let fraction = 0, remainingSeconds = totalMs/1000, status = '☕ 尚未開始';
+    if(now >= end){
+      status = '✅ 考試結束';
+      fraction = 1;
+      remainingSeconds = 0;
+    } else if(now >= start){
+      status = '🟢 考試進行中';
+      fraction = totalMs > 0 ? (now - start)/totalMs : 0;
+      remainingSeconds = (end - now)/1000;
+    }
+
+    // 狀態文字（最上方）
+    ctx.fillStyle = '#5C4B51';
+    ctx.font = `700 ${Math.max(12, cssH*0.07)}px 'Baloo 2', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`${status}（${startInput.value}～${endInput.value}）`, cssW/2, cssH*0.13);
+
+    // 數字鐘（往下移，跟狀態文字、下方烏龜進度條都保持距離）
+    ctx.font = `800 ${Math.max(46, cssH*0.36)}px 'Baloo 2', sans-serif`;
+    ctx.fillText(fmt(remainingSeconds), cssW/2, cssH*0.58);
+
+    // 時間進度條（放在最下方，跟數字鐘保持距離避免重疊）
+    ctx.strokeStyle = '#E8D9C5';
+    ctx.lineWidth = Math.max(4, cssH*0.035);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(padding, trackY);
+    ctx.lineTo(padding + trackW, trackY);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#A8E6A1';
+    ctx.beginPath();
+    ctx.moveTo(padding, trackY);
+    ctx.lineTo(padding + trackW*fraction, trackY);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    const turtleX = padding + trackW*fraction;
+    const emojiSize = Math.max(20, cssH*0.14);
+    ctx.font = `${emojiSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.save();
+    ctx.translate(turtleX, trackY - Math.max(4, cssH*0.015));
+    ctx.scale(-1, 1); // 翻轉烏龜，讓牠面朝終點旗子前進的方向
+    ctx.fillText('🐢', 0, 0);
+    ctx.restore();
+    ctx.fillText('🏁', padding + trackW, trackY - Math.max(4, cssH*0.015));
+  }
+
+  function updateWarningAndChime(){
+    const { start, end } = getExamWindow();
+    const now = new Date();
+    const inExam = now >= start && now < end;
+    const remainingSeconds = inExam ? (end - now)/1000 : null;
+
+    if(classState.examWarningEnabled && remainingSeconds !== null){
+      const redZone = remainingSeconds <= 180;
+      const yellowZone = remainingSeconds > 180 && remainingSeconds <= 300;
+      wrap.classList.toggle('warning', redZone);
+      wrap.classList.toggle('warn-yellow', yellowZone);
+    } else {
+      wrap.classList.remove('warning', 'warn-yellow');
+    }
+
+    if(now >= end){
+      if(!chimedForThisEnd && classState.examChimeEnabled){
+        chimedForThisEnd = true;
+        playWestminsterChime();
+      }
+    } else {
+      chimedForThisEnd = false;
+    }
+  }
+
+  function render(){
+    updateWarningAndChime();
+    if(classState.examDisplayMode === 'clock'){
+      drawClockMode();
+    } else {
+      drawTrackMode();
+    }
+  }
+
+  function loop(){
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  warningBtn.addEventListener('click', () => {
+    updateState(s => { s.examWarningEnabled = !s.examWarningEnabled; });
+    syncToggleButtons();
+  });
+  chimeBtn.addEventListener('click', () => {
+    updateState(s => { s.examChimeEnabled = !s.examChimeEnabled; });
+    syncToggleButtons();
+  });
+  displayBtn.addEventListener('click', () => {
+    updateState(s => { s.examDisplayMode = s.examDisplayMode === 'track' ? 'clock' : 'track'; });
+    syncToggleButtons();
+  });
+
+  const ro = new ResizeObserver(() => setupCanvas());
+  ro.observe(wrap);
+  setupCanvas();
+  loop();
+
+  return {
+    destroy(){
+      cancelAnimationFrame(rafId);
+      clearTimeout(attendanceSaveTimer);
+      clearTimeout(timeSaveTimer);
+      ro.disconnect();
+    }
+  };
+}
+
+/* ============================================================
+   4.12 🦷 潔牙完成表（點號碼切換今天的刷牙狀態）
+   ============================================================ */
+function playToothClickSound(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(700, now);
+    osc.frequency.exponentialRampToValueAtTime(1000, now + 0.08);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.25, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+    setTimeout(() => audioCtx.close().catch(()=>{}), 250);
+  }catch(e){ /* 忽略 */ }
+}
+
+function playTeethCompleteMelody(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+    // Do - Mi - Sol - （頓） - Do - La - （頓） - Do
+    const seq = [
+      { f: 523.25, d: 0.28 },
+      { f: 659.25, d: 0.28 },
+      { f: 783.99, d: 0.32 },
+      { f: null,   d: 0.16 },
+      { f: 523.25, d: 0.28 },
+      { f: 880.00, d: 0.32 },
+      { f: null,   d: 0.16 },
+      { f: 523.25, d: 0.55 }
+    ];
+    let t = now;
+    seq.forEach(note => {
+      if(note.f){
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = note.f;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.32, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + note.d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + note.d + 0.05);
+      }
+      t += note.d;
+    });
+    setTimeout(() => audioCtx.close().catch(()=>{}), (t - now) * 1000 + 600);
+  }catch(e){ console.warn('無法播放完成音效', e); }
+}
+
+function initTeethTool(card){
+  const dateEl = card.querySelector('.teeth-date');
+  const totalValueEl = card.querySelector('.teeth-total-value');
+  const totalMinusBtn = card.querySelector('[data-action="total-minus"]');
+  const totalPlusBtn = card.querySelector('[data-action="total-plus"]');
+  const resetTodayBtn = card.querySelector('[data-action="reset-today"]');
+  const grid = card.querySelector('.teeth-grid');
+  const celebrate = card.querySelector('.teeth-celebrate');
+  const confettiCanvas = card.querySelector('.confetti-canvas');
+  const step1 = card.querySelector('.celebrate-step1');
+  const step2 = card.querySelector('.celebrate-step2');
+  const nextBtn = card.querySelector('[data-action="show-reminder"]');
+
+  let wasComplete = false; // 避免每次 render 都重複播放過關音效
+  let celebrateDismissed = false; // 老師按「返回列表」後，即使已全部完成也先顯示牙齒列表
+  let confettiRafId = null;
+
+  function burstConfetti(){
+    if(confettiRafId) cancelAnimationFrame(confettiRafId);
+    const { ctx, cssW, cssH } = setupHiDPICanvas(confettiCanvas, celebrate);
+    const colors = ['#FF9FBE', '#8AD8F0', '#A8E6A1', '#FFD166', '#C792EA'];
+    const particles = [];
+    for(let i=0;i<80;i++){
+      particles.push({
+        x: Math.random()*cssW,
+        y: -20 - Math.random()*cssH*0.6,
+        vx: (Math.random()-0.5)*2,
+        vy: 2 + Math.random()*3,
+        rotation: Math.random()*Math.PI*2,
+        vr: (Math.random()-0.5)*0.25,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        shape: Math.random() < 0.5 ? 'star' : 'rect',
+        size: 8 + Math.random()*8,
+        life: 150 + Math.random()*60,
+        maxLife: 210
+      });
+    }
+    function frame(){
+      ctx.clearRect(0, 0, cssW, cssH);
+      let alive = false;
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.rotation += p.vr; p.life -= 1;
+        if(p.life > 0 && p.y < cssH + 30){
+          alive = true;
+          const alpha = Math.max(0, p.life/p.maxLife);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          if(p.shape === 'star'){
+            drawStarShape(ctx, 0, 0, 5, p.size*0.5, p.size*0.22);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+          }
+          ctx.restore();
+        }
+      });
+      ctx.globalAlpha = 1;
+      if(alive) confettiRafId = requestAnimationFrame(frame);
+    }
+    confettiRafId = requestAnimationFrame(frame);
+  }
+
+  function render(){
+    dateEl.textContent = `📅 ${todayKey()}（點牙齒切換今天的刷牙狀態）`;
+    totalValueEl.textContent = `${classState.teethTotal} 人`;
+
+    const total = classState.teethTotal;
+    const todayRecord = classState.teeth[todayKey()] || {};
+    let doneCount = 0;
+    for(let n=1; n<=total; n++){ if(todayRecord[n]) doneCount++; }
+    const isComplete = total > 0 && doneCount >= total;
+
+    if(isComplete && !wasComplete){
+      // 剛剛達成全部完成：觸發音效與特效，並確保顯示慶祝畫面
+      celebrateDismissed = false;
+      step1.classList.remove('hidden');
+      step2.classList.add('hidden');
+      playTeethCompleteMelody();
+      burstConfetti();
+    }
+    wasComplete = isComplete;
+
+    if(isComplete && !celebrateDismissed){
+      grid.classList.add('hidden');
+      celebrate.classList.remove('hidden');
+      return;
+    }
+    celebrate.classList.add('hidden');
+    grid.classList.remove('hidden');
+
+    grid.innerHTML = '';
+    for(let n=1; n<=total; n++){
+      const brushed = !!todayRecord[n];
+      const btn = document.createElement('button');
+      btn.className = 'tooth-btn' + (brushed ? ' brushed' : '');
+      btn.innerHTML = `
+        ${brushed ? '<span class="tooth-star">⭐</span>' : ''}
+        <div class="tooth-shape">
+          <div class="tooth-emoji">🦷</div>
+          <div class="tooth-face">
+            <div class="tooth-eyes"><span></span><span></span></div>
+            <div class="tooth-mouth"></div>
+          </div>
+        </div>
+        <div class="tooth-caption">${n}號</div>
+      `;
+      btn.addEventListener('click', () => {
+        updateState(s => {
+          if(!s.teeth[todayKey()]) s.teeth[todayKey()] = {};
+          s.teeth[todayKey()][n] = !s.teeth[todayKey()][n];
+        });
+        playToothClickSound();
+        render();
+        // 重新渲染後，對同一顆牙齒補上彈跳動畫
+        requestAnimationFrame(() => {
+          const refreshed = grid.querySelector(`.tooth-btn:nth-child(${n})`);
+          if(refreshed){
+            refreshed.classList.add('just-clicked');
+            setTimeout(() => refreshed.classList.remove('just-clicked'), 400);
+          }
+        });
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  card.querySelector('[data-action="back-to-grid"]').addEventListener('click', () => {
+    celebrateDismissed = true;
+    render();
+  });
+
+  totalMinusBtn.addEventListener('click', () => {
+    updateState(s => { s.teethTotal = Math.max(1, s.teethTotal - 1); });
+    render();
+  });
+  totalPlusBtn.addEventListener('click', () => {
+    updateState(s => { s.teethTotal = Math.min(30, s.teethTotal + 1); });
+    render();
+  });
+
+  resetTodayBtn.addEventListener('click', () => {
+    updateState(s => { s.teeth[todayKey()] = {}; });
+    wasComplete = false;
+    if(confettiRafId){ cancelAnimationFrame(confettiRafId); confettiRafId = null; }
+    render();
+    showToast('🔄 今天的刷牙紀錄已重置！');
+  });
+
+  nextBtn.addEventListener('click', () => {
+    step1.classList.add('hidden');
+    step2.classList.remove('hidden');
+  });
+
+  render();
+
+  return {
+    destroy(){
+      if(confettiRafId) cancelAnimationFrame(confettiRafId);
+    }
+  };
+}
+
+/* ============================================================
+   5. 底部工作列與投影模式
+   ============================================================ */
+const root = document.querySelector('.app-root');
+const windowControllers = {};
+const labels = {score:'計分', teeth:'潔牙', draw:'抽籤', timer:'倒數', stopwatch:'正數', exam:'考試', homework:'作業'};
+
+function renderTaskbar(){
+  const bar = document.getElementById('taskbar');
+  for(const tool of TOOLS){
+    const btn = document.createElement('button');
+    btn.id = 'task-' + tool.id;
+    btn.title = tool.name;
+    btn.style.setProperty('--tint',tool.color);
+    btn.setAttribute('aria-pressed','false');
+    btn.innerHTML = '<span class="icon" aria-hidden="true">'+tool.emoji+'</span><span>'+labels[tool.id]+
+      (tool.id==='timer' ? '<span id="timerBadge"></span>' : '')+'</span>';
+    btn.addEventListener('click',()=>openTool(tool.id));
+    bar.insertBefore(btn,document.getElementById('syncBtn'));
+  }
+}
+
+function setProjection(on){
+  root.classList.toggle('projecting',on);
+  const button = root.querySelector('.win-card:not(.hidden) .project');
+  button.textContent = on ? '顯示工作列' : '⛶ 投影模式';
+  button.setAttribute('aria-pressed',String(on));
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && root.classList.contains('projecting')) setProjection(false);
+});
+
+function openTool(id){
+  const current = root.querySelector('.win-card:not(.hidden)');
+  if(current?.id==='win-'+id) return;
+  root.classList.add('started');
+  document.getElementById('emptyHint').classList.add('hidden');
+  current?.classList.add('hidden');
+  const existing = document.getElementById('win-'+id);
+  if(existing){
+    existing.classList.remove('hidden');
+    windowControllers[id]?.refresh?.();
+  }else createWindow(id);
+  for(const tool of TOOLS){
+    document.getElementById('task-'+tool.id).setAttribute('aria-pressed',String(tool.id===id));
+  }
+}
+
+function getToolMeta(id){return TOOLS.find(t=>t.id===id);}
+function createWindow(id){
+  const tool = getToolMeta(id);
+
+  const isXL = (id === 'score' || id === 'homework' || id === 'teeth');
+  const card = document.createElement('div');
+  card.className = 'win-card' + (isXL ? ' win-xl' : ' win-lg');
+  card.id = `win-${id}`;
+
+  card.innerHTML = `
+    <div class="win-header" style="background:${tool.color}">
+      <div class="win-header-title">
+        <span class="emoji">${tool.emoji}</span>${tool.name}
+      </div>
+      <div class="win-header-actions">
+        <button class="project" aria-pressed="false">⛶ 投影模式</button>
+      </div>
+    </div>
+    ${getToolBodyHtml(id, tool)}
+  `;
+
+  card.querySelector('.project').addEventListener('click',()=>setProjection(!root.classList.contains('projecting')));
+  document.getElementById('workspace').appendChild(card);
+  // 個別工具的實際邏輯（畫布繪圖、動畫、事件綁定），回傳 destroy() 供關閉視窗時清理
+  if(id === 'timer'){
+    windowControllers[id] = initTimerTool(card);
+  } else if(id === 'draw'){
+    windowControllers[id] = initDrawTool(card);
+  } else if(id === 'stopwatch'){
+    windowControllers[id] = initStopwatchTool(card);
+  } else if(id === 'score'){
+    windowControllers[id] = initScoreTool(card);
+  } else if(id === 'homework'){
+    windowControllers[id] = initHomeworkTool(card);
+  } else if(id === 'exam'){
+    windowControllers[id] = initExamTool(card);
+  } else if(id === 'teeth'){
+    windowControllers[id] = initTeethTool(card);
+  }
+}
+
+function getToolBodyHtml(id, tool){
+  if(id === 'timer'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel">
+        <div class="tool-canvas-wrap"><canvas class="tool-canvas"></canvas></div>
+        <div class="timer-adjust-row">
+          <div class="adjust-group">
+            <button class="arrow-btn" data-delta="60" title="加1分">▲</button>
+            <span class="adjust-label">分</span>
+            <button class="arrow-btn" data-delta="-60" title="減1分">▼</button>
+          </div>
+          <div class="adjust-group">
+            <button class="arrow-btn" data-delta="10" title="加10秒">▲</button>
+            <span class="adjust-label">10秒</span>
+            <button class="arrow-btn" data-delta="-10" title="減10秒">▼</button>
+          </div>
+        </div>
+        <div class="mini-btn-row timer-actions">
+          <button class="mini-btn primary" data-action="startpause">▶️ 開始</button>
+          <button class="mini-btn" data-action="reset">🔄 重設</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(id === 'stopwatch'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel">
+        <div class="tool-canvas-wrap"><canvas class="tool-canvas"></canvas></div>
+        <div class="mini-btn-row timer-actions">
+          <button class="mini-btn primary" data-action="startpause">▶️ 開始</button>
+          <button class="mini-btn" data-action="reset">🔄 重設</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(id === 'score'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel score-panel">
+        <div class="score-topbar">
+          <div class="score-tabs">
+            <button class="tab-individual active" data-tab="individual">👤 個人</button>
+            <button class="tab-group" data-tab="group">👥 小組</button>
+          </div>
+          <div class="score-controls">
+            <button class="mini-btn" data-action="add-all">➕全班加分</button>
+            <button class="mini-btn" data-action="reset-scores">🔄重置分數</button>
+            <button class="mini-btn individual-only" data-action="toggle-podium">🏆查看排名</button>
+            <button class="mini-btn individual-only" data-action="reset-history">🗑️重置歷史</button>
+          </div>
+          <div class="score-roster-toggle">
+            <button class="mini-btn" data-action="toggle-roster">⚙️ 設定名單</button>
+          </div>
+        </div>
+        <div class="roster-editor hidden">
+          <div class="individual-editor">
+            <label>學生名單（每行一位，格式：座號 姓名）</label>
+            <textarea class="students-input" placeholder="1 小明&#10;2 小華"></textarea>
+          </div>
+          <div class="group-editor hidden">
+            <label>小組名單（每行一組）</label>
+            <textarea class="groups-input" placeholder="第1組&#10;第2組"></textarea>
+          </div>
+          <div class="hint">設定完成後會自動儲存並同步</div>
+          <div class="mini-btn-row">
+            <button class="mini-btn primary" data-action="save-roster">💾 儲存名單</button>
+          </div>
+        </div>
+        <div class="score-layout">
+          <div class="score-podium-wrap hidden">
+            <div class="score-podium"></div>
+            <canvas class="podium-confetti-canvas"></canvas>
+            <button class="mini-btn primary accumulate-btn" data-action="accumulate-history">💾 累計歷史分數</button>
+          </div>
+          <div class="score-grid"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(id === 'homework'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel homework-panel">
+        <div class="homework-topbar">
+          <button class="mini-btn" data-action="toggle-roster">⚙️ 設定名單／作業項目</button>
+          <button class="mini-btn" data-action="fill-done">✅ 產生表格(全勾)</button>
+          <button class="mini-btn" data-action="fill-undone">❌ 產生表格(全叉)</button>
+          <button class="mini-btn" data-action="toggle-filter">🔍 只顯示尚未完成</button>
+          <button class="mini-btn" data-action="export">⬇️ 匯出(JSON)</button>
+          <label class="mini-btn" style="cursor:pointer;">⬆️ 匯入(JSON)
+            <input type="file" accept="application/json" class="import-input hidden">
+          </label>
+        </div>
+        <div class="roster-editor hidden">
+          <label>學生名單（每行一位，格式：座號 姓名）</label>
+          <textarea class="students-input" placeholder="1 小明&#10;2 小華"></textarea>
+          <label>作業項目（每行一項）</label>
+          <textarea class="items-input" placeholder="數學習作 p.10&#10;國語作業簿"></textarea>
+          <div class="hint">設定完成後會自動儲存並同步</div>
+          <div class="mini-btn-row">
+            <button class="mini-btn primary" data-action="save-roster">💾 儲存設定</button>
+          </div>
+        </div>
+        <div class="homework-zones"></div>
+      </div>
+    </div>`;
+  }
+  if(id === 'exam'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel exam-panel">
+        <div class="exam-header-row">
+          <div class="exam-attendance">
+            <label>應到<input type="number" class="exam-expected-input" min="0" max="50"></label>
+            <label>實到<input type="number" class="exam-present-input" min="0" max="50"></label>
+            <span class="exam-absent-display">缺考 0 人</span>
+          </div>
+          <div class="exam-toggle-row">
+            <button class="mini-btn" data-toggle="warning" title="三段式變色警示">🚦</button>
+            <button class="mini-btn" data-toggle="chime" title="自動學校鐘聲">🔔</button>
+            <button class="mini-btn" data-toggle="display" title="時間顯示切換">🕐</button>
+          </div>
+        </div>
+        <div class="exam-time-range-row">
+          <span>⏰ 考試時間</span>
+          <input type="time" class="exam-start-input">
+          <span>～</span>
+          <input type="time" class="exam-end-input">
+        </div>
+        <div class="exam-canvas-wrap"><canvas class="tool-canvas"></canvas></div>
+      </div>
+    </div>`;
+  }
+  if(id === 'teeth'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel teeth-panel">
+        <div class="teeth-header">
+          <span class="teeth-date"></span>
+          <div class="teeth-header-right">
+            <div class="teeth-total-control">
+              <label>人數</label>
+              <button class="mini-btn" data-action="total-minus">－</button>
+              <span class="teeth-total-value"></span>
+              <button class="mini-btn" data-action="total-plus">＋</button>
+            </div>
+            <button class="mini-btn" data-action="reset-today">🔄</button>
+          </div>
+        </div>
+        <div class="teeth-main">
+          <div class="teeth-grid"></div>
+        </div>
+        <div class="teeth-celebrate hidden">
+          <canvas class="confetti-canvas"></canvas>
+          <button class="mini-btn celebrate-back-btn" data-action="back-to-grid" title="回到牙齒列表">🦷 返回列表</button>
+          <div class="celebrate-step1">
+            <div class="celebrate-emoji">🎉🦷✨</div>
+            <div class="celebrate-title">全班潔牙大成功！</div>
+            <div class="celebrate-desc">太棒了！全班的牙齒都變得亮晶晶了！<br>你們是健康可愛的好寶寶！</div>
+            <button class="mini-btn primary celebrate-next-btn" data-action="show-reminder">🌟 超級棒</button>
+          </div>
+          <div class="celebrate-step2 hidden">
+            <div class="reminder-title">🔔 放學小提醒</div>
+            <div class="reminder-list">
+              <div class="reminder-item">🧽 用溼抹布擦桌子</div>
+              <div class="reminder-item">🗂️ 整理抽屜</div>
+              <div class="reminder-item">🪑 排好桌椅</div>
+              <div class="reminder-item">🍱 記得拿餐袋</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(id === 'draw'){
+    return `
+    <div class="win-body">
+      <div class="tool-panel">
+        <div class="fields-wrap">
+          <div class="field-row">
+            <label>全班人數</label>
+            <input type="number" class="input-total" min="1" max="30" value="30">
+          </div>
+          <div class="field-row">
+            <label>抽出人數</label>
+            <input type="number" class="input-count" min="1" max="5" value="1">
+          </div>
+        </div>
+        <div class="tool-canvas-wrap"><canvas class="tool-canvas"></canvas></div>
+        <div class="mini-btn-row">
+          <button class="mini-btn primary" data-action="draw">🎲 開始抽籤</button>
+          <button class="mini-btn" data-action="reset-history">🔄 清空紀錄</button>
+        </div>
+        <div class="draw-section-label">本次抽中：</div>
+        <div class="mini-btn-row draw-results"></div>
+        <div class="draw-section-label">已抽過的號碼：</div>
+        <div class="mini-btn-row draw-history"></div>
+      </div>
+    </div>`;
+  }
+  return `
+    <div class="win-body">
+      <div class="placeholder-emoji">${tool.emoji}</div>
+      <div class="placeholder-text">「${tool.name}」小工具準備中，敬請期待！</div>
+      <div class="placeholder-note">（這裡之後會放實際功能，目前資料已可同步 ✅）</div>
+    </div>`;
+}
+
+/* ============================================================
+   6. 同步 Modal 綁定
+   ============================================================ */
+function bindSyncModal(){
+  const modal = document.getElementById('syncModal');
+  document.getElementById('syncBtn').addEventListener('click', () => {
+    updateSyncStatus();
+    modal.classList.remove('hidden');
+  });
+  document.getElementById('closeSyncModal').addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.add('hidden'); });
+
+  document.getElementById('exportBtn').addEventListener('click', exportData);
+  document.getElementById('importInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file) importData(file);
+  });
+}
+
+/* ============================================================
+   7. 初始化
+   ============================================================ */
+function initTopBar(){
+  const today = new Date();
+  document.getElementById('todayText').innerText =
+    today.toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+}
+
+function init(){
+  loadState();
+  renderTaskbar();
+  bindSyncModal();
+  initTopBar();
+  updateSyncStatus();
+  if(!classState.lastUpdated){
+    saveState(); // 第一次進來先建立一份初始資料
+  }
+}
+
+init();
+</script>
+</body>
+</html>
