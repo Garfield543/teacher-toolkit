@@ -37,3 +37,4 @@
 
 - 正式來源為「班級經營工具箱/班級經營工具箱_底部工作列寵物版.html」，部署到 https://student-grade-ledger-76def6fb.netlify.app/ 的 index.html。不得覆寫總專案首頁或另兩份歷史版本。
 - 沿用同一網站來源及 localStorage 的 classroomToolboxState_v1、classPet_AppConfig_v1、classPetData_*。升級以測試資料驗證，勿清除原資料、提交班級備份或將 API 金鑰寫入整合備份。
+- 班級工具箱的私人配對碼、同步前備份、函式建置產物不可提交。更新首頁時保留原站 class-sync 函式與正式儲存區，測試限定使用隔離資料。禁止將配對碼、驗證資訊或班級內容寫入文件與日誌。

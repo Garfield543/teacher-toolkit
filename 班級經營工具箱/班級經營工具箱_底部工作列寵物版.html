@@ -622,6 +622,169 @@
   .gemini-pet-app .tab-content{overflow:auto;flex:none;padding:8px}
 }
 @media(max-width:380px){.taskbar{gap:2px;padding-inline:2px}.taskbar button,#syncBtn{font-size:12px}}
+  /* 投影時讓計分卡填滿剩餘高度，排名欄開關後依實際寬度重新排版。 */
+  .projecting #win-score .score-grid{
+    display:grid;
+    grid-template-columns:repeat(var(--columns, 1), minmax(0,1fr));
+    grid-auto-rows:minmax(var(--row-min, 136px),1fr);
+    gap:clamp(5px,.55vw,12px);
+    padding:4px;
+    align-content:stretch;
+  }
+  .projecting #win-score .score-card{
+    container-type:size;
+    min-width:0;
+    width:auto;
+    padding:5px 3px;
+    gap:0;
+    justify-content:space-evenly;
+  }
+  .projecting #win-score .name{
+    font-size:clamp(14px,min(16cqw,16cqh),38px);
+    overflow-wrap:anywhere;
+    max-width:100%;
+  }
+  .projecting #win-score .value{
+    font-size:clamp(32px,min(var(--score-width,52cqw),46cqh),145px);
+    color:#d94279;
+  }
+  .projecting #win-score .btn-row{gap:min(8cqw,18px)}
+  .projecting #win-score .score-card button{
+    width:clamp(30px,min(38cqw,28cqh),78px);
+    height:clamp(30px,min(38cqw,28cqh),78px);
+    font-size:clamp(18px,min(22cqw,18cqh),46px);
+    display:grid;
+    place-items:center;
+    line-height:1;
+  }
+  .projecting #win-score .crown{
+    top:48%;
+    transform:translateY(-50%);
+    font-size:min(15cqw,16cqh,40px);
+    right:1%;
+  }
+  @media(min-width:1100px){
+    .projecting #win-score .score-topbar button{font-size:clamp(16px,1.15vw,24px)}
+  }
+
+  /* 投影控制項依視窗大小調整，保留各工具原有的一般模式。 */
+  .projecting{
+    --control:clamp(18px,min(2vw,3.6dvh),46px);
+    --label:clamp(16px,min(1.6vw,3dvh),38px);
+  }
+  .projecting .win-header-title{font-size:var(--label)}
+  .projecting .project{font-size:clamp(16px,1.2vw,28px)}
+  .projecting .win-lg .mini-btn-row .mini-btn,
+  .projecting .win-lg .field-row,.projecting .win-lg .field-row input[type=number],
+  .projecting .exam-attendance,.projecting .exam-toggle-row .mini-btn,
+  .projecting .exam-attendance input[type=number]{font-size:var(--control)}
+  .projecting .win-lg .field-row input[type=number],.projecting .exam-attendance input[type=number]{width:3.6em}
+  .projecting .exam-time-range-row,.projecting .exam-time-range-row input,
+  .projecting .adjust-label,.projecting .draw-section-label,.projecting .teeth-header *,
+  .projecting .roster-editor :is(textarea,label,button){font-size:var(--label)}
+  .projecting .arrow-btn{width:2.4em;height:1.8em;font-size:var(--control)}
+  .projecting .timer-actions .mini-btn{padding:.4em 1em}
+  .projecting .tool-canvas-wrap canvas,.projecting .exam-canvas-wrap canvas{position:absolute;inset:0}
+  .projecting .draw-section-label{margin:0}
+  .projecting #win-draw .tool-panel{gap:clamp(4px,.75dvh,12px)}
+  .projecting #win-draw :is(.draw-history,.draw-results){min-height:2.2em;max-height:14dvh;font-size:var(--label);align-items:center}
+  .projecting #win-draw :is(.draw-history,.draw-results) .mini-btn{font-size:inherit;padding:.16em .5em}
+  .projecting #win-draw .placeholder-note{font-size:.88em}
+  @media(min-width:850px) and (orientation:landscape){
+    .projecting #win-timer .tool-panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(170px,1fr) auto}
+    .projecting #win-timer .tool-canvas-wrap{grid-column:1/-1;height:100%}
+    .projecting .adjust-group{flex-direction:row-reverse;gap:.4em}
+    .projecting .timer-adjust-row{justify-content:flex-end}
+    .projecting #win-timer .timer-actions{justify-content:flex-start}
+  }
+  .projecting #win-teeth .teeth-grid{
+    grid-template-columns:repeat(var(--columns,10),minmax(0,1fr));
+    grid-auto-rows:minmax(110px,1fr);padding:4px;
+  }
+  .projecting .tooth-btn{container-type:size;min-width:0;padding:4px;gap:0;justify-content:space-evenly}
+  .projecting .tooth-btn .tooth-shape{
+    font-size:min(26cqw,19cqh);width:2.8em;height:3.2em;
+  }
+  .projecting .tooth-emoji{font-size:2.9em}
+  .projecting .tooth-face{gap:.14em;width:1.6em}
+  .projecting .tooth-eyes{gap:.4em}
+  .projecting .tooth-eyes span{width:.22em;height:.22em}
+  .projecting .tooth-mouth{width:.4em;height:.2em;margin-top:.06em}
+  .projecting .tooth-btn .tooth-caption{font-size:min(25cqw,21cqh);line-height:1.1}
+  .projecting .tooth-btn .tooth-star{font-size:16cqmin}
+  .projecting .teeth-celebrate{font-size:var(--control)}
+  .projecting .teeth-celebrate>div{flex:none}
+  .projecting .celebrate-title,.projecting .reminder-title{font-size:1.8em}
+  .projecting .celebrate-desc,.projecting .celebrate-next-btn,.projecting .celebrate-back-btn{font-size:1em}
+  .projecting .celebrate-emoji{font-size:3em}
+  .projecting .reminder-list{max-width:36em}
+  .projecting .reminder-item{font-size:1.4em;padding:.28em}
+  .projecting .homework-topbar .mini-btn{font-size:clamp(16px,min(1.34vw,2.7dvh),34px)}
+  .projecting .homework-zones{container-type:size;align-content:flex-start}
+  .projecting .homework-zone-table{height:var(--zone-height,100%);--cell:clamp(18px,min(1.65vw,4.5cqh),48px)}
+  .projecting .homework-zone-table :is(th,td){font-size:var(--cell);padding:.12em;line-height:1.15}
+  .projecting .homework-zone-table :is(th:first-child,td.name-cell){width:5.7em;font-size:calc(var(--cell)*.94)}
+  .projecting .homework-zone-table th.item-header{font-size:max(16px,calc(var(--cell)*.8))}
+  .projecting .item-header div{flex-wrap:wrap}
+  .projecting .del-hw-btn{flex:none;width:1.25em!important;height:1.25em!important;font-size:1em!important}
+  @media(max-width:1100px){
+    .projecting .homework-zone-table{height:auto;--cell:clamp(19px,3vw,30px)}
+    .projecting .homework-zone-table :is(th,td){padding:.4em .12em}
+  }
+  .projecting #win-pet .gemini-pet-app{--pet-scale:clamp(1.08,min(calc(100vw / 1150px),calc(100dvh / 620px)),2)}
+  .projecting #win-pet .stage{container-type:size}
+  .projecting #win-pet .pet-container{width:96cqmin;height:96cqmin}
+  .projecting #win-pet .tab{font-size:clamp(16px,1.32vw,32px);padding:9px 1px}
+  .projecting #win-pet .tab-content{zoom:var(--pet-scale);padding:12px}
+  .projecting #win-pet .pet-name-tag{font-size:var(--label);top:6px;right:6px}
+  .projecting #win-pet .class-select{font-size:var(--label);min-width:0}
+  @media(min-width:901px){
+    .projecting #win-pet .class-header{padding-block:4px}
+    .projecting #win-pet .stage+div{margin:0 0 6px!important;padding:0!important}
+    .projecting #win-pet .daily-quote{padding:3px 8px!important}
+    .projecting #win-pet .exp-wrap{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center}
+    .projecting #win-pet .exp-wrap strong{margin:0!important;font-size:1.05rem!important}
+    .projecting #win-pet .exp-wrap>div:last-child{grid-column:1/-1;margin-top:0!important}
+    .projecting #win-pet .class-select{padding-block:3px}
+    .projecting #win-pet .stage{margin:4px 8px!important}
+    .projecting #win-pet .pet-container{height:100cqmin;width:100cqmin;bottom:0}
+    .projecting #win-pet .level-badge{font-size:clamp(24px,1.7vw,50px)!important;padding:1px 10px!important}
+    .projecting #win-pet .daily-quote{font-size:clamp(21px,1.45vw,42px)}
+    .projecting #win-pet :is(.status-board,.exp-wrap){zoom:var(--pet-scale);padding:4px 6px!important}
+  }
+  @media(max-width:900px){
+    .projecting #win-pet .stage{min-height:clamp(235px,38dvh,460px)!important}
+    .projecting #win-pet .left-panel{overflow:visible!important}
+    .projecting #win-pet .pet-container{width:min(90cqw,96cqh);height:min(90cqw,96cqh)}
+    .projecting #win-pet .tab-content{padding:6px}
+  }
+  .projecting #win-pet :is(#newTaskName,#geminiApiKeyInput){min-width:0}
+  .projecting #win-pet #taskTab .input-group{flex-wrap:wrap}
+  .projecting #win-pet #taskTab #newTaskName{flex-basis:9em!important}
+  .projecting #win-pet #dataTab .section-title{flex-wrap:wrap;gap:6px}
+  .projecting #win-pet #dataTab .section-title button{max-width:100%;white-space:normal}
+  .sync-modal-box{width:min(94vw,32rem);padding:1.3rem}
+  .sync-modal-header .emoji{font-size:1.7rem}
+  .sync-modal-header .desc{line-height:1.6}
+  #pairOptions{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:90dvh;overflow:auto;padding:20px;border:0;border-radius:18px;color:#193d60;text-align:center;background:#eef6fd;line-height:1.5}
+  #pairOptions::backdrop{background:#10284299}
+  #pairOptions button{display:block;width:100%;padding:12px;margin-top:10px;border-radius:12px;border:1px solid #95b6d2;background:white;color:inherit;font:inherit;font-weight:bold;cursor:pointer;white-space:normal}
+  #pairOptions small{display:block;font-weight:400;margin-top:4px}
+  #pairOptions button:hover{background:#dceeff}
+  .cloud-panel{border-radius:16px;background:#eef6fd;padding:14px;text-align:center}
+  .cloud-panel strong,.cloud-panel small,.cloud-panel label{display:block;margin:.4rem 0;line-height:1.5}
+  .cloud-panel input{width:100%;font:inherit;padding:.65rem;border:1px solid #859db6;border-radius:9px}
+  .cloud-panel button,.manual-backup summary{font-weight:700;border-radius:12px;padding:.65rem;margin:5px 2px;background:white;cursor:pointer}
+  .cloud-panel button:disabled{opacity:.55}
+  #pairNow,#syncNow,#takeCloud{background:#445e87;color:white}
+  #cloudConflict{background:#ffedd1;border-radius:10px;padding:6px}
+  #cloudConflict p{margin:4px;font-size:.94rem}
+  .manual-backup{text-align:center;font-size:.92rem}
+  .manual-backup summary{background:#fff2e7;margin-top:.7rem}
+  .manual-backup .sync-modal-actions{margin-top:5px}
+  #syncBtn[data-state]::after{content:attr(data-state);position:absolute;top:-8px;right:0;background:#365b58;color:white;border-radius:10px;padding:2px 6px;font-size:12px}
+  #syncBtn[data-warn]::after{background:#9d431e}
+  @media(max-width:540px){#syncBtn[data-state]::after{font-size:10px;padding:2px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -654,23 +817,56 @@
 </div>
 
 <!-- ============ Sync Modal ============ -->
+<dialog id="pairOptions" aria-labelledby="pairTitle">
+  <form method="dialog">
+    <strong id="pairTitle">雲端已有資料，請選擇配對方式</strong>
+    <small id="pairTime"></small>
+    <button value="local">以這台電腦為主<small>上傳這台的工具箱與寵物進度，覆蓋雲端資料</small></button>
+    <button value="remote">以雲端資料為主<small>下載雲端的工具箱與寵物進度，覆蓋這台的資料</small></button>
+    <small>這次選擇只決定起始資料，配對後兩台都會自動同步。</small>
+    <button value="cancel" autofocus>取消</button>
+  </form>
+</dialog>
 <div id="syncModal" class="modal-mask hidden">
   <div class="sync-modal-box">
     <button id="closeSyncModal" class="win-header-btn modal-close-btn">✖️</button>
     <div class="sync-modal-header">
       <div class="emoji">☁️</div>
       <div class="title">同步與備份</div>
-      <div class="desc">包含工具箱及各班寵物進度，不含 API 金鑰。</div>
+      <div class="desc">學校與家裡各配對一次。開啟網頁或回到分頁時會檢查更新，修改後自動儲存。</div>
     </div>
+    <section class="cloud-panel" aria-label="雲端自動同步">
+      <strong id="cloudStatus" role="status">尚未配對</strong>
+      <div id="cloudSetup">
+        <label for="pairCode">私人配對碼</label>
+        <input id="pairCode" type="password" autocomplete="off" spellcheck="false" placeholder="輸入或貼上配對碼" maxlength="65">
+        <button id="pairNow">連接這台電腦</button>
+        <small>只在自己管理的電腦配對。連接後，這個瀏覽器可讀寫班級資料。</small>
+      </div>
+      <div id="cloudConnected" class="hidden">
+        <small id="cloudTime"></small>
+        <div id="cloudConflict" class="hidden">
+          <p id="cloudChoice"></p>
+          <button id="takeCloud">使用雲端版</button>
+          <button id="keepLocal">使用本機版</button>
+        </div>
+        <button id="syncNow">立即同步</button>
+        <button id="unlinkCloud">解除這台配對</button>
+      </div>
+      <button id="recoverLocal" class="hidden">下載上次同步前保留的版本</button>
+    </section>
+    <details class="manual-backup"><summary>手動備份與還原</summary>
+    <p>包含 8 個工具及各班寵物進度。計時器以暫停狀態還原，API 金鑰僅留在本機。</p>
     <div class="sync-modal-actions">
       <button id="exportBtn" class="tool-btn" style="background:var(--blue)">
-        ⬇️ 匯出資料（下載 .json）
+        ⬇️ 匯出全部資料（JSON）
       </button>
       <label class="tool-btn" style="background:var(--pink)">
-        ⬆️ 匯入資料（上傳 .json）
+        ⬆️ 匯入備份（JSON）
         <input id="importInput" type="file" accept="application/json" class="hidden">
       </label>
     </div>
+    </details>
     <div id="lastSyncText" class="last-sync-text"></div>
   </div>
 </div>
@@ -765,10 +961,12 @@ function loadState(){
 }
 
 function saveState(){
+  if(stalePage()) return;
   classState.lastUpdated = new Date().toISOString();
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(classState));
     updateSyncStatus();
+    cloud.mark();
     showToast('💾 已自動儲存！');
   }catch(e){
     console.error('儲存本機資料失敗', e);
@@ -790,99 +988,233 @@ function formatDateTime(iso){
 }
 
 function updateSyncStatus(){
-  document.getElementById('syncStatus').innerHTML = classState.lastUpdated
-    ? `✅ 已儲存 ${formatDateTime(classState.lastUpdated).slice(5)}`
+  const last=[classState.lastUpdated,localStorage.getItem(PET_UPDATED)].filter(Boolean).sort().pop();
+  document.getElementById('syncStatus').innerHTML = last
+    ? `✅ 已儲存 ${formatDateTime(last).slice(5)}`
     : '💾 尚未儲存';
   document.getElementById('lastSyncText').innerText =
-    '上次更新時間：' + formatDateTime(classState.lastUpdated);
+    '本機最後儲存時間：' + formatDateTime(last);
 }
 
 /* ============================================================
    2. 匯出 / 匯入 JSON
    ============================================================ */
-function exportData(){
-  const dateStr = new Date().toISOString().slice(0,10);
-  
-  // 收集班級寵物資料
-  window.petApp?.saveData();
-  const petConfigRaw = localStorage.getItem('classPet_AppConfig_v1') || localStorage.getItem('classPetConfig');
-  const config = petConfigRaw ? JSON.parse(petConfigRaw) : {currentClassId:'class_default',classes:[{id:'class_default',name:'我的班級'}]};
-  const petClassesData = {};
-  for(const c of config.classes){
-    let raw = localStorage.getItem('classPetData_'+c.id);
-    if(!raw && c.id==='class_default'){
-      raw = ['Anime_v6_3','Anime_v6_2','Anime_v6'].map(k=>localStorage.getItem('classPetData_'+k)).find(Boolean);
-    }
-    if(raw) petClassesData[c.id]=JSON.parse(raw);
-  }
-  const combinedData = {
-    type: 'classroom_toolbox_combined_backup',
-    version: '2.0',
-    classState: classState,
-    petData: {
-      config: petConfigRaw || Object.keys(petClassesData).length ? config : null,
-      classes: petClassesData,
-      muted: localStorage.getItem('classPetMuted') === 'true'
-    }
-  };
-
-  const blob = new Blob([JSON.stringify(combinedData, null, 2)], { type:'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `班級工具箱全備份_${dateStr}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast('⬇️ 全功能備份資料已匯出！');
+const PET_CONFIG_KEY = 'classPet_AppConfig_v1';
+const PET_UPDATED = 'classPetLastUpdated';
+// 最後才寫入匯入標記，避免其他分頁在還原至一半時讀取。
+const RESTORE_KEY = 'classroomToolboxRestoreId';
+const loadedRestoreId = localStorage.getItem(RESTORE_KEY);
+function stalePage(){
+  return restoringBackup || loadedRestoreId !== localStorage.getItem(RESTORE_KEY);
 }
-
-function importData(file){
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try{
-      const data = JSON.parse(e.target.result);
-      
-      if (data && data.type === 'classroom_toolbox_combined_backup') {
-        // 1. 恢復主工具狀態
-        classState = data.classState;
-        ensureShape();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(classState));
-        
-        // 2. 恢復班級寵物狀態
-        if (data.petData) {
-          const petData = data.petData;
-          if (petData.config) {
-            localStorage.setItem('classPet_AppConfig_v1', JSON.stringify(petData.config));
-          }
-          if (petData.classes) {
-            Object.keys(petData.classes).forEach(classId => {
-              localStorage.setItem(`classPetData_${classId}`, JSON.stringify(petData.classes[classId]));
-            });
-          }
-          if (petData.muted !== undefined) {
-            localStorage.setItem('classPetMuted', String(petData.muted));
-          }
-        }
-        showToast('⬆️ 一鍵還原全備份成功，畫面即將重新整理…');
-      } else {
-        // 舊版或單一工具箱匯入
-        if(!Array.isArray(data?.students)) throw new Error('請在寵物資料管理匯入寵物專用備份');
-        classState = data;
-        ensureShape();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(classState));
-        showToast('⬆️ 匯入班級資料成功，畫面即將重新整理…');
-      }
-      
-      restoringBackup=true;
-      setTimeout(()=> location.reload(), 700);
-    }catch(err){
-      console.error(err);
-      showToast('⚠️ 檔案格式不對喔，請確認是本工具匯出的 .json');
-    }
+function refreshAfterRestore(){
+  if(!restoringBackup && stalePage()){
+    restoringBackup=true;
+    location.reload();
+  }
+}
+window.addEventListener('storage',e=>{ if(e.key===RESTORE_KEY) refreshAfterRestore(); });
+window.addEventListener('pageshow',e=>{ if(e.persisted) refreshAfterRestore(); });
+const BACKUP_TYPE = 'classroom_toolbox_combined_backup';
+const isRecord = value => !!value && typeof value === 'object' && !Array.isArray(value);
+function readPetConfig(){
+  const raw = localStorage.getItem(PET_CONFIG_KEY) || localStorage.getItem('classPetConfig');
+  return raw ? JSON.parse(raw) : {currentClassId:'class_default',classes:[{id:'class_default',name:'我的班級'}]};
+}
+function readPetClass(id){
+  let raw = localStorage.getItem('classPetData_'+id);
+  if(raw==='{}') return null;
+  if(!raw && id==='class_default'){
+    raw = ['Anime_v6_3','Anime_v6_2','Anime_v6'].map(k=>localStorage.getItem('classPetData_'+k)).find(Boolean);
+  }
+  return raw ? JSON.parse(raw) : null;
+}
+function backupJSON(data){
+  return JSON.stringify(data,(key,value)=>/^(?:__proto__|constructor|prototype|(?:class_pet_)?(?:gemini_?)?api_?key)$/i.test(key) ? undefined : value);
+}
+function snapshotTools(){
+  const tools = {...classState.toolSessions};
+  for(const id of ['timer','stopwatch','draw']){
+    if(windowControllers[id]) tools[id]=windowControllers[id].snapshot();
+  }
+  return tools;
+}
+function makeBackup(){
+  const config=readPetConfig();
+  const classes=Object.create(null);
+  for(const {id} of config.classes){
+    const state=readPetClass(id);
+    if(state) classes[id]=state;
+  }
+  const current=window.petApp?.snapshot();
+  if(current) classes[current.id]=current.state;
+  const hasPets=Object.keys(classes).length || localStorage.getItem(PET_CONFIG_KEY) || localStorage.getItem('classPetConfig');
+  return {
+    type:BACKUP_TYPE, version:'3.0', exportedAt:new Date().toISOString(),
+    classState:{...classState,toolSessions:snapshotTools()},
+    petData:{config:hasPets ? config : null, classes, muted:localStorage.getItem('classPetMuted')==='true'}
   };
-  reader.readAsText(file);
+}
+function exportData(){
+  try{
+    if(stalePage()) return;
+    const backup=makeBackup();
+    const blob=new Blob([backupJSON(backup)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='班級工具箱全備份_'+todayKey()+'_'+Date.now()+'.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    showToast('已匯出工具箱與 '+Object.keys(backup.petData.classes).length+' 班寵物進度');
+  }catch{
+    alert('無法完整讀取資料，請保留原資料，暫勿清除瀏覽器紀錄。');
+  }
+}
+function checkBackup(ok){
+  if(!ok) throw new Error('invalid backup');
+}
+function checkSessions(s){
+  if(s===undefined) return;
+  checkBackup(isRecord(s));
+  const {timer,stopwatch,draw}=s;
+  if(timer!==undefined) checkBackup(Number.isFinite(timer.totalSeconds) && timer.totalSeconds>0 && timer.totalSeconds<=3599 &&
+    Number.isFinite(timer.remainingSeconds) && timer.remainingSeconds>=0 && timer.remainingSeconds<=timer.totalSeconds);
+  if(stopwatch!==undefined) checkBackup(Number.isFinite(stopwatch.elapsedSeconds) && stopwatch.elapsedSeconds>=0);
+  if(draw!==undefined) checkBackup(Number.isInteger(draw.total) && draw.total>=1 && draw.total<=30 &&
+    Number.isInteger(draw.count) && draw.count>=1 && draw.count<=5 &&
+    Array.isArray(draw.history) && draw.history.every(n=>Number.isInteger(n) && n>=1 && n<=30) &&
+    Array.isArray(draw.results) && draw.results.every(n=>draw.history.includes(n)));
+}
+function planRestore(data,fromCloud=false){
+  checkBackup(isRecord(data));
+  const writes=new Map();
+  const scope=[];
+  let main,pet;
+  if(data.type===BACKUP_TYPE){
+    main=data.classState;
+    pet=data.petData;
+    checkBackup(isRecord(main) && isRecord(pet));
+  }else if(data.appConfig && data.classData){
+    pet={config:data.appConfig, classes:data.classData};
+  }else if(data.petStats){
+    const config=readPetConfig();
+    pet={config,classes:{[config.currentClassId]:data}};
+  }else{
+    checkBackup(!data.type && !data.classState && !data.petData && !data.appConfig && !data.classData);
+    main=data;
+  }
+  if(main){
+    checkBackup(Array.isArray(main.students) && main.students.every(s=>typeof s==='string'||isRecord(s)));
+    for(const field of ['scores','scoreHistory','teeth','homeworkRecords']){
+      if(main[field]!==undefined) checkBackup(isRecord(main[field]));
+    }
+    for(const field of ['groups','homeworkItems']){
+      if(main[field]!==undefined) checkBackup(Array.isArray(main[field]) && main[field].every(v=>typeof v==='string'));
+    }
+    checkBackup(isRecord(main.scores) || Array.isArray(main.homeworkItems) || isRecord(main.teeth));
+    checkSessions(main.toolSessions);
+    const next=fromCloud ? main : {...classState,...main,toolSessions:{...snapshotTools(),...main.toolSessions},lastUpdated:new Date().toISOString()};
+    writes.set(STORAGE_KEY,backupJSON(next));
+    scope.push('工具箱（名單 '+main.students.length+' 人、計分、作業、潔牙及設定）');
+    if(main.toolSessions && Object.keys(main.toolSessions).length) scope.push('已備份的抽籤或計時進度，計時器將暫停');
+  }
+  if(pet){
+    const config=pet.config;
+    const classes=pet.classes;
+    checkBackup(isRecord(classes));
+    const ids=Object.keys(classes);
+    checkBackup(config || (!ids.length && !!main));
+    if(config){
+      checkBackup(Array.isArray(config.classes) && config.classes.length>0);
+      const idSet=new Set();
+      for(const c of config.classes){
+        checkBackup(typeof c.id==='string' && /^[a-zA-Z0-9_-]+$/.test(c.id) && typeof c.name==='string' && !idSet.has(c.id));
+        idSet.add(c.id);
+      }
+      checkBackup(idSet.has(config.currentClassId));
+      for(const id of ids){
+        const state=classes[id];
+        checkBackup(idSet.has(id) && isRecord(state.petStats) && isRecord(state.petStats[state.currentPetId]));
+        checkBackup(Number.isInteger(state.currentPetId) && state.currentPetId>=1 && state.currentPetId<=20);
+        for(const field of ['students','tasks','groups','gifts','history','positiveActions','negativeActions']){
+          if(state[field]!==undefined) checkBackup(Array.isArray(state[field]) && state[field].every(isRecord));
+        }
+        writes.set('classPetData_'+id,backupJSON(state));
+      }
+      // 保留這台裝置上未列於備份的其他班級。
+      const local=readPetConfig();
+      for(const c of fromCloud ? [] : local.classes){
+        if(!idSet.has(c.id) && (localStorage.getItem(PET_CONFIG_KEY) || readPetClass(c.id))) config.classes.push(c);
+      }
+      writes.set(PET_CONFIG_KEY,backupJSON(config));
+      writes.set(PET_UPDATED,new Date().toISOString());
+      scope.push('寵物班級設定與 '+ids.length+' 班進度（同班代號會覆蓋）');
+    }else scope.push('檔案未含寵物進度，保留本機寵物');
+    if(fromCloud){
+      const target=config || {currentClassId:'class_default',classes:[{id:'class_default',name:'我的班級'}]};
+      writes.set(PET_CONFIG_KEY,backupJSON(target));
+      for(const {id} of target.classes){
+        if(!Object.hasOwn(classes,id)) writes.set('classPetData_'+id,'{}');
+      }
+    }
+    if(typeof pet.muted==='boolean' && (config || !localStorage.getItem('classPetMuted'))) writes.set('classPetMuted',String(pet.muted));
+  }
+  if(!main){
+    const sessions=snapshotTools();
+    if(Object.keys(sessions).length){
+      const local=JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || classState;
+      writes.set(STORAGE_KEY,backupJSON({...local,toolSessions:sessions}));
+    }
+    scope.push('這是寵物專用檔，其他工具維持原狀');
+  }
+  else if(!pet) scope.push('這是舊版工具箱檔，保留本機寵物');
+  return {writes,scope};
+}
+function applyRestore(writes){
+  const previous=new Map();
+  writes.set(RESTORE_KEY,Date.now()+'-'+Math.random());
+  restoringBackup=true;
+  try{
+    for(const [key,value] of writes){
+      const old=localStorage.getItem(key);
+      localStorage.setItem(key,value);
+      previous.set(key,old);
+    }
+  }catch(error){
+    restoringBackup=false;
+    for(const [key,old] of [...previous].reverse()){
+      if(old===null) localStorage.removeItem(key);
+      else localStorage.setItem(key,old);
+    }
+    throw error;
+  }
+}
+async function importData(file){
+  let plan;
+  try{
+    plan=planRestore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+  }catch{
+    alert('無法辨識備份或內容不完整，未更動本機資料。請選擇工具箱或班級寵物匯出的 JSON 檔。');
+    return;
+  }
+  if(stalePage()) return;
+  if(!confirm('確定匯入這份備份嗎？\n\n'+plan.scope.join('\n')+'\n\n請確認檔案來源可信，並先關閉其他工具箱分頁。匯入後會重新載入。')) return;
+  if(stalePage()) return;
+  try{
+    if(localStorage.getItem('toolboxPair_v1')) plan.writes.set('toolboxPending_v1',crypto.randomUUID());
+    applyRestore(plan.writes);
+  }catch{
+    alert('還原失敗，請檢查瀏覽器可用空間及儲存權限。');
+    return;
+  }
+  location.reload();
+}
+function importSelected(e){
+  const file=e.target.files[0];
+  e.target.value='';
+  if(file) return importData(file);
 }
 
 /* ============================================================
@@ -1094,6 +1426,25 @@ function playRevealChime(){
     setTimeout(() => audioCtx.close().catch(()=>{}), 600);
   }catch(e){ /* 忽略 */ }
 }
+// 寬畫面並排顯示圖案及時間，直向螢幕將時間放在圖案下方。
+function clockLayout(w,h,normalY){
+  const large = root.classList.contains('projecting');
+  const wide = large && w >= h*1.45;
+  const r = wide ? Math.min(w*.145,h*.36) : large ? Math.min(w*.35,h*.247) : Math.max(18,Math.min(w,h)*.24);
+  const cx = wide ? w*.215 : w/2;
+  const cy = h*(wide ? .5 : large ? .34 : normalY);
+  const ringR = r + Math.max(8,r*.22);
+  const fontSize = wide ? Math.min(w*.214,h*.67) : large ? Math.min(w*.37,h*.31) : Math.max(34,r*1.15);
+  const textY = wide ? h*.5 : large ? h*.826 : Math.min(h-fontSize*.6,cy+ringR+Math.max(34,r*.75));
+  return {cx,cy,r,ringR,fontSize,textY,textX:wide?w*.71:cx,textWidth:wide?w*.55:w*.97};
+}
+
+function snapshotChanged(){
+  if(!localStorage.getItem('toolboxPair_v1') || stalePage()) return;
+  classState.toolSessions=snapshotTools();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(classState));
+  cloud.mark();
+}
 function initTimerTool(card){
   const canvas = card.querySelector('.tool-canvas');
   const wrap = card.querySelector('.tool-canvas-wrap');
@@ -1101,8 +1452,8 @@ function initTimerTool(card){
 
   const badge = document.getElementById('timerBadge');
   let ctx, cssW = 0, cssH = 0;
-  let totalSeconds = 60;
-  let remainingSeconds = 60;
+  let totalSeconds = classState.toolSessions?.timer?.totalSeconds ?? 60;
+  let remainingSeconds = classState.toolSessions?.timer?.remainingSeconds ?? 60;
   let running = false;
   let startTs = 0;
   let rafId = null;
@@ -1122,9 +1473,7 @@ function initTimerTool(card){
   }
 
   function drawBear(fraction){
-    const cx = cssW/2, cy = cssH*0.38;
-    const r = Math.max(18, Math.min(cssW, cssH) * 0.24);
-    const ringR = r + Math.max(8, r*0.22);
+    const {cx,cy,r,ringR,fontSize,textY,textX,textWidth} = clockLayout(cssW,cssH,0.38);
 
     ctx.lineWidth = Math.max(6, r*0.16);
     ctx.strokeStyle = '#FFE6EF';
@@ -1184,13 +1533,12 @@ function initTimerTool(card){
     ctx.stroke();
 
     // 數字時鐘（放在小熊下方，字放大並確保不超出畫布）
-    const fontSize = Math.max(34, r*1.15);
-    const textY = Math.min(cssH - fontSize*0.6, cy + ringR + Math.max(34, r*0.75));
+
     ctx.fillStyle = '#5C4B51';
     ctx.font = `800 ${fontSize}px 'Baloo 2', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(fmt(remainingSeconds), cx, textY);
+    ctx.fillText(fmt(remainingSeconds), textX, textY, textWidth);
   }
 
   function spawnParticles(){
@@ -1268,6 +1616,7 @@ function initTimerTool(card){
         lastDingSecond = null;
         startBtn.textContent = '▶️ 開始';
         triggerCelebration();
+        snapshotChanged();
       }
     } else {
       lastDingSecond = null;
@@ -1320,6 +1669,7 @@ function initTimerTool(card){
   loop();
 
   return {
+    active:()=>running, snapshot(){ return {totalSeconds,remainingSeconds}; },
     destroy(){
       cancelAnimationFrame(rafId);
       ro.disconnect();
@@ -1336,7 +1686,7 @@ function initStopwatchTool(card){
   const startBtn = card.querySelector('[data-action="startpause"]');
 
   let ctx, cssW = 0, cssH = 0;
-  let elapsedSeconds = 0;
+  let elapsedSeconds = classState.toolSessions?.stopwatch?.elapsedSeconds ?? 0;
   let running = false;
   let startTs = 0;
   let rafId = null;
@@ -1353,9 +1703,7 @@ function initStopwatchTool(card){
   }
 
   function drawCat(){
-    const cx = cssW/2, cy = cssH*0.4;
-    const r = Math.max(18, Math.min(cssW, cssH) * 0.24);
-    const ringR = r + Math.max(8, r*0.22);
+    const {cx,cy,r,ringR,fontSize,textY,textX,textWidth} = clockLayout(cssW,cssH,0.4);
     const fraction = (elapsedSeconds % 60) / 60; // 每分鐘繞一圈，給老師一個「正在走」的視覺回饋
 
     ctx.lineWidth = Math.max(6, r*0.16);
@@ -1457,13 +1805,12 @@ function initStopwatchTool(card){
 
     // 指針已改到圓環繪製後方（與小熊一致），此處不再重複繪製
 
-    const fontSize = Math.max(34, r*1.15);
-    const textY = Math.min(cssH - fontSize*0.6, cy + ringR + Math.max(34, r*0.75));
+
     ctx.fillStyle = '#5C4B51';
     ctx.font = `800 ${fontSize}px 'Baloo 2', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(fmt(elapsedSeconds), cx, textY);
+    ctx.fillText(fmt(elapsedSeconds), textX, textY, textWidth);
   }
 
   function render(){
@@ -1502,6 +1849,7 @@ function initStopwatchTool(card){
   loop();
 
   return {
+    active:()=>running, snapshot(){ return {elapsedSeconds}; },
     destroy(){
       cancelAnimationFrame(rafId);
       ro.disconnect();
@@ -1525,7 +1873,13 @@ function initDrawTool(card){
   let ctx, cssW = 0, cssH = 0;
   let rafId = null;
   let rolling = false;
-  let drawnNumbers = new Set(); // 已抽過的號碼（清空紀錄前不會再被抽到）
+  const savedDraw=classState.toolSessions?.draw;
+  if(savedDraw){
+    totalInput.value=savedDraw.total;
+    countInput.value=savedDraw.count;
+  }
+  const lastResults=savedDraw?.results.slice() || [];
+  const drawnNumbers = new Set(savedDraw?.history); // 已抽過的號碼（清空紀錄前不會再被抽到）
 
   function renderHistory(){
     historyEl.innerHTML = '';
@@ -1548,7 +1902,8 @@ function initDrawTool(card){
   function setupCanvas(){
     const r = setupHiDPICanvas(canvas, wrap);
     ctx = r.ctx; cssW = r.cssW; cssH = r.cssH;
-    drawStatic('?');
+    const last = [...drawnNumbers].at(-1);
+    drawStatic(last ? String(last).padStart(2,'0') : '?');
   }
 
   function frameBox(){
@@ -1569,7 +1924,7 @@ function initDrawTool(card){
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
     ctx.fillStyle = '#5C4B51';
-    ctx.font = `800 ${Math.min(cssW, cssH)*0.34}px 'Baloo 2', sans-serif`;
+    ctx.font = `800 ${Math.min(cssW, cssH)*(root.classList.contains("projecting") ? .52 : .34)}px 'Baloo 2', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 0, 0);
@@ -1587,7 +1942,7 @@ function initDrawTool(card){
       const duration = 1800;
       const start = performance.now();
       const cx = cssW/2, cy = cssH/2;
-      const rowH = Math.min(cssW, cssH) * 0.34;
+      const rowH = Math.min(cssW,cssH)*(root.classList.contains("projecting") ? .48 : .34);
       let lastTickIndex = -1;
 
       function frame(now){
@@ -1615,7 +1970,7 @@ function initDrawTool(card){
           const fontScale = Math.max(0.45, 1 - dist*0.38);
           ctx.globalAlpha = alpha;
           ctx.fillStyle = '#5C4B51';
-          ctx.font = `800 ${Math.min(cssW, cssH)*0.32*fontScale}px 'Baloo 2', sans-serif`;
+          ctx.font = `800 ${Math.min(cssW, cssH)*(root.classList.contains("projecting") ? .46 : .32)*fontScale}px 'Baloo 2', sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(String(reel[idx]).padStart(2,'0'), cx, y);
@@ -1679,17 +2034,16 @@ function initDrawTool(card){
 
     rolling = true;
     drawBtn.disabled = true;
+    lastResults.length=0;
     resultsEl.innerHTML = '';
 
     for(const num of picked){
       await rollTo(num, total);
       await popReveal(num);
       drawnNumbers.add(num);
-      const chip = document.createElement('div');
-      chip.className = 'mini-btn';
-      chip.style.background = 'var(--green)';
-      chip.textContent = `🎉 ${String(num).padStart(2,'0')} 號`;
-      resultsEl.appendChild(chip);
+      lastResults.push(num);
+      snapshotChanged();
+      addResult(num);
       renderHistory();
       await new Promise(r => setTimeout(r, 350));
     }
@@ -1698,11 +2052,21 @@ function initDrawTool(card){
     drawBtn.disabled = false;
   }
 
+  function addResult(num){
+    const chip=document.createElement('div');
+    chip.className='mini-btn';
+    chip.style.background='var(--green)';
+    chip.textContent='🎉 '+String(num).padStart(2,'0')+' 號';
+    resultsEl.appendChild(chip);
+  }
+  lastResults.forEach(addResult);
   drawBtn.addEventListener('click', startDraw);
 
   resetHistoryBtn.addEventListener('click', () => {
     if(rolling) return;
     drawnNumbers.clear();
+    lastResults.length=0;
+    drawStatic('?');
     resultsEl.innerHTML = '';
     renderHistory();
     showToast('🔄 已清空抽籤紀錄！');
@@ -1715,6 +2079,7 @@ function initDrawTool(card){
   setupCanvas();
 
   return {
+    active:()=>rolling, snapshot(){ return {total:Math.max(1,Math.min(30,parseInt(totalInput.value,10)||30)),count:Math.max(1,Math.min(5,parseInt(countInput.value,10)||1)),history:[...drawnNumbers],results:lastResults.slice()}; },
     destroy(){
       cancelAnimationFrame(rafId);
       ro.disconnect();
@@ -1759,7 +2124,7 @@ function initPetTool(card) {
   
         let audioCtx; let isMuted = localStorage.getItem('classPetMuted') === 'true';
         function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-        function toggleMute() { isMuted = !isMuted; localStorage.setItem('classPetMuted', isMuted); document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊'; }
+        function toggleMute() { isMuted = !isMuted; localStorage.setItem('classPetMuted', isMuted); markPetSaved(); document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊'; }
         function playTone(freq, type, duration) { if (!audioCtx || isMuted) return; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.setValueAtTime(1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration); osc.stop(audioCtx.currentTime + duration); }
         function playClick() { initAudio(); playTone(600, 'sine', 0.1); setTimeout(() => playTone(800, 'sine', 0.15), 50); }
         function playBad() { initAudio(); playTone(300, 'triangle', 0.3); setTimeout(() => playTone(250, 'triangle', 0.4), 150); }
@@ -1830,23 +2195,6 @@ function initPetTool(card) {
         }
 
         let state = getInitialState();
-            // Roster sync from Claude to Gemini
-            if (window.classState && window.classState.students && window.classState.students.length > 0) {
-                while (state.students.length < window.classState.students.length) {
-                    const newId = state.students.length + 1;
-                    state.students.push({ id: newId, name: `${newId}號`, pts: 0, groupId: null });
-                }
-                const isDefault = state.students.every(s => s.name === s.id + '號');
-                if (isDefault) {
-                    state.students.forEach(s => {
-                        const match = window.classState.students.find(cs => cs.seat === s.id);
-                        if (match) {
-                            s.name = match.name;
-                        }
-                    });
-                    saveData();
-                }
-            }
         const positiveQuotes = ["「大家今天好棒！✨」", "「我們一起加油吧！💪」", "「有你們真好！💖」", "「心情超好！🌸」"];
         const sadQuotes = ["「寵物有點難過了...😢」", "「大家要乖乖的喔...」", "「希望大家可以做好...」"];
         const pokeQuotes = ["「好癢喔！😆」", "「再摸一下嘛～🐾」", "「最喜歡大家了！💖」", "「嘿嘿嘿～」", "「精神百倍！⚡」", "「我們一起加油！✨」"];
@@ -1865,15 +2213,19 @@ function initPetTool(card) {
             else if(type === 'task') { isTaskEditMode = !isTaskEditMode; document.getElementById('taskList').classList.toggle('edit-mode'); }
         }
 
-        const CONFIG_KEY = 'classPet_AppConfig_v1';
+        const CONFIG_KEY = PET_CONFIG_KEY;
         let appConfig = { currentClassId: 'class_default', classes: [{ id: 'class_default', name: '我的班級' }] };
 
         function initApp() {
-            const savedConfig = localStorage.getItem(CONFIG_KEY);
-            if (savedConfig) appConfig = JSON.parse(savedConfig);
+            appConfig = readPetConfig();
             renderClassSelect(); loadData(); initEmojiPicker();
         }
-        function saveAppConfig() { localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig)); }
+        function markPetSaved(){
+            localStorage.setItem(PET_UPDATED,new Date().toISOString());
+            cloud.mark();
+            updateSyncStatus();
+        }
+        function saveAppConfig(){ if(stalePage()) return; localStorage.setItem(CONFIG_KEY,JSON.stringify(appConfig)); markPetSaved(); }
         function renderClassSelect() {
             const selectEl = document.getElementById('classSelect'); selectEl.innerHTML = '';
             appConfig.classes.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.innerText = c.name; selectEl.appendChild(opt); });
@@ -1965,27 +2317,7 @@ function initPetTool(card) {
 
         function loadData() {
             document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊';
-            let saved = localStorage.getItem(`classPetData_${appConfig.currentClassId}`);
-            if (!saved && appConfig.currentClassId === 'class_default') saved = localStorage.getItem('classPetData_Anime_v6_3') || localStorage.getItem('classPetData_Anime_v6_2') || localStorage.getItem('classPetData_Anime_v6');
-            state = getInitialState();
-            // Roster sync from Claude to Gemini
-            if (window.classState && window.classState.students && window.classState.students.length > 0) {
-                while (state.students.length < window.classState.students.length) {
-                    const newId = state.students.length + 1;
-                    state.students.push({ id: newId, name: `${newId}號`, pts: 0, groupId: null });
-                }
-                const isDefault = state.students.every(s => s.name === s.id + '號');
-                if (isDefault) {
-                    state.students.forEach(s => {
-                        const match = window.classState.students.find(cs => cs.seat === s.id);
-                        if (match) {
-                            s.name = match.name;
-                        }
-                    });
-                    saveData();
-                }
-            }
-            if (saved) Object.keys(JSON.parse(saved)).forEach(k => state[k] = JSON.parse(saved)[k]);
+            state = Object.assign(getInitialState(), readPetClass(appConfig.currentClassId));
             if(!state.petStats[state.currentPetId]) state.petStats[state.currentPetId] = { level: 1, exp: 0, mood: 50, hunger: 50, energy: 100, name: PET_DEX.find(p => p.id === state.currentPetId).name };
             if (state.lastDate !== new Date().toLocaleDateString('zh-TW')) { state.tasks.forEach(t => t.done = false); state.lastDate = new Date().toLocaleDateString('zh-TW'); saveData(); }
             if (!state.gifts) { state.gifts = JSON.parse(JSON.stringify(defaultGifts)); saveData(); }
@@ -1997,63 +2329,15 @@ function initPetTool(card) {
             updateUI(); renderActions(); renderGroups(); renderTasks(); renderStudents(); renderGifts(); renderHistory(); renderPokedex();
         }
 
-        function saveData() { 
-            if (appConfig.currentClassId) localStorage.setItem(`classPetData_${appConfig.currentClassId}`, JSON.stringify(state));
-            // Roster sync from Gemini back to Claude
-            if (window.classState && window.classState.students) {
-                state.students.forEach(s => {
-                    const match = window.classState.students.find(cs => cs.seat === s.id);
-                    if (match && match.name !== s.name) {
-                        match.name = s.name;
-                    }
-                });
-                if (typeof window.saveState === 'function') {
-                    window.saveState();
-                }
-            }
-        }
-
-        function exportData() {
-            playClick(); const exportObj = { appConfig: appConfig, classData: {} };
-            appConfig.classes.forEach(c => { const d = localStorage.getItem(`classPetData_${c.id}`); if(d) exportObj.classData[c.id] = JSON.parse(d); });
-            const a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,'+ encodeURIComponent(JSON.stringify(exportObj)); a.download = '班級寵物備份_' + new Date().toLocaleDateString('zh-TW').replace(/\//g, '') + '.json'; a.click();
-            petShowModal("✅ 匯出成功", "進度已備份！");
-        }
-
-        function importData(e) {
-            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-            r.onload = function(evt) {
-                try {
-                    const data = JSON.parse(evt.target.result);
-                    if(data.appConfig && data.classData) {
-                        appConfig = data.appConfig; saveAppConfig(); Object.keys(data.classData).forEach(id => localStorage.setItem(`classPetData_${id}`, JSON.stringify(data.classData[id])));
-                        renderClassSelect(); loadData(); playLevelUp(); petShowModal("✅ 匯入成功", "所有班級進度已載入！");
-                    } else if (data.petStats) {
-                        state = Object.assign(getInitialState(), data); saveData(); loadData(); playLevelUp(); petShowModal("✅ 匯入成功", `舊版資料已匯入！`);
-                    } else petShowModal("❌ 匯入失敗", "格式錯誤！");
-                } catch(err) { petShowModal("❌ 匯入失敗", "讀取錯誤！"); }
-            }; r.readAsText(f); e.target.value = '';
+        function saveData() {
+            if(stalePage() || !appConfig.currentClassId) return;
+            localStorage.setItem('classPetData_'+appConfig.currentClassId, JSON.stringify(state));
+            markPetSaved();
         }
 
         function resetData() { playBad(); document.getElementById('resetModal').classList.add('active'); }
         function confirmResetData() { state = getInitialState();
-            // Roster sync from Claude to Gemini
-            if (window.classState && window.classState.students && window.classState.students.length > 0) {
-                while (state.students.length < window.classState.students.length) {
-                    const newId = state.students.length + 1;
-                    state.students.push({ id: newId, name: `${newId}號`, pts: 0, groupId: null });
-                }
-                const isDefault = state.students.every(s => s.name === s.id + '號');
-                if (isDefault) {
-                    state.students.forEach(s => {
-                        const match = window.classState.students.find(cs => cs.seat === s.id);
-                        if (match) {
-                            s.name = match.name;
-                        }
-                    });
-                    saveData();
-                }
-            } saveData(); petCloseModal('resetModal'); loadData(); setTimeout(() => petShowModal("✅ 重置成功", "班級已重置！"), 300); }
+            saveData(); petCloseModal('resetModal'); loadData(); setTimeout(() => petShowModal("✅ 重置成功", "班級已重置！"), 300); }
         function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
         function addHistory(evt) { state.history.unshift({ time: new Date().toLocaleTimeString('zh-TW', {hour: '2-digit', minute:'2-digit'}), event: evt }); if(state.history.length > 20) state.history.pop(); renderHistory(); }
 
@@ -3152,7 +3436,7 @@ function initPetTool(card) {
         function petShowModal(t, d, i = "") { document.getElementById('petMsgTitle').innerText = t; document.getElementById('petMsgDesc').innerHTML = d.replace(/\n/g, '<br>'); const idiv = document.getElementById('petMsgIcon'); if(i) { idiv.innerHTML = i; idiv.style.display = "block"; } else idiv.style.display = "none"; document.getElementById('petMsgModal').classList.add('active'); }
         function petCloseModal(id) { document.getElementById(id).classList.remove('active'); playClick(); }
 
-        setInterval(() => { if(restoringBackup || card.classList.contains("hidden")) return; state.petStats[state.currentPetId].hunger -= 1; state.petStats[state.currentPetId].energy -= 1; updateUI(); saveData(); }, 60000);
+        setInterval(() => { if(restoringBackup || document.hidden || card.classList.contains("hidden")) return; state.petStats[state.currentPetId].hunger -= 1; state.petStats[state.currentPetId].energy -= 1; updateUI(); saveData(); }, 60000);
         function initEmojiPicker() { const p = document.createElement('div'); p.className = 'emoji-picker'; p.id = 'emojiPicker'; emojiList.forEach(e => { const b = document.createElement('button'); b.innerText = e; b.onclick = (evt) => { evt.stopPropagation(); if (currentEmojiTarget) document.getElementById(currentEmojiTarget).innerText = e; p.style.display = 'none'; playClick(); }; p.appendChild(b); }); document.body.appendChild(p); document.addEventListener('click', (e) => { if (!e.target.closest('#emojiPicker') && !e.target.classList.contains('icon-btn')) p.style.display = 'none'; }); }
         function openEmojiPicker(e, id) { e.stopPropagation(); currentEmojiTarget = id; const p = document.getElementById('emojiPicker'); const r = e.target.getBoundingClientRect(); p.style.display = 'grid'; p.style.top = (r.bottom + window.scrollY + 5) + 'px'; p.style.left = (r.left + window.scrollX) + 'px'; playClick(); }
          
@@ -3212,7 +3496,8 @@ function initPetTool(card) {
   window.petApp.givePoints = givePoints;
   window.petApp.handleClassScoreKeydown = handleClassScoreKeydown;
   window.petApp.handleStudentScoreKeydown = handleStudentScoreKeydown;
-  window.petApp.importData = importData;
+  window.petApp.importData = importSelected;
+  window.petApp.snapshot = () => ({id:appConfig.currentClassId,state});
   window.petApp.initApp = initApp;
   window.petApp.initAudio = initAudio;
   window.petApp.initEmojiPicker = initEmojiPicker;
@@ -3263,8 +3548,10 @@ function initPetTool(card) {
   // Initialize the app
   initApp();
   
-  // Register window beforeunload listener
-  const beforeUnloadHandler = () => { if(!restoringBackup) saveData(); };
+  // 尚未儲存的新班級在關閉前保留初始狀態。
+  const beforeUnloadHandler = () => {
+    if(!stalePage() && !readPetClass(appConfig.currentClassId) && !localStorage.getItem("toolboxPair_v1")) saveData();
+  };
   window.addEventListener('beforeunload', beforeUnloadHandler);
   
   return {
@@ -3278,6 +3565,29 @@ function initPetTool(card) {
   };
 }
 
+
+function fitCardGrid(grid){
+  if(!root.classList.contains('projecting') || !grid.clientWidth) return;
+  const count = Math.max(1,grid.childElementCount);
+  const group = grid.classList.contains('group-mode');
+  const gap = parseFloat(getComputedStyle(grid).gap);
+  const width = grid.clientWidth - 8;
+  const height = grid.clientHeight - 8;
+  const minRow = grid.classList.contains("teeth-grid") ? 110 : group ? 180 : width < 900 ? 155 : 136;
+  const maxCols = Math.max(1,Math.floor((width+gap)/((group ? 155 : 92)+gap)));
+  let columns = Math.min(maxCols,count);
+  let best = 0;
+  for(let n=1;n<=Math.min(maxCols,count,group ? 6 : 10);n++){
+    const rows = Math.ceil(count/n);
+    const h = (height+gap)/rows-gap;
+    if(h<minRow) continue;
+    const w = (width+gap)/n-gap;
+    const size = Math.min(w,h*(group ? 1.15 : .85));
+    if(size>best){ best=size; columns=n; }
+  }
+  grid.style.setProperty('--columns',columns);
+  grid.style.setProperty('--row-min',minRow+'px');
+}
 
 function initScoreTool(card){
   const tabButtons = card.querySelectorAll('.score-tabs button');
@@ -3352,6 +3662,10 @@ function initScoreTool(card){
     activeBursts.add(raf);
   }
 
+  const fitProjection = () => fitCardGrid(grid);
+  const projectionObserver = new ResizeObserver(fitProjection);
+  projectionObserver.observe(grid);
+
   function renderGrid(){
     grid.innerHTML = '';
     const isIndividual = currentTab === 'individual';
@@ -3413,8 +3727,11 @@ function initScoreTool(card){
         renderGrid();
       });
 
+      const digits = String(score).length;
+      cardEl.style.setProperty('--score-width', Math.min(52,(isChampion ? 91 : 144)/digits)+'cqw');
       grid.appendChild(cardEl);
     });
+    fitProjection();
   }
 
   function renderPodium(animate){
@@ -3631,8 +3948,9 @@ function initScoreTool(card){
   renderPodium();
 
   return {
-    refresh(){renderGrid();renderPodium();},
+    fitProjection, refresh(){renderGrid();renderPodium();},
     destroy(){
+      projectionObserver.disconnect();
       activeBursts.forEach(id => cancelAnimationFrame(id));
       activeBursts.clear();
     }
@@ -3738,6 +4056,9 @@ function initHomeworkTool(card){
       html += '</tbody></table>';
     });
     zonesWrap.innerHTML = html || `<div class="placeholder-note">（尚無學生資料）</div>`;
+    const tables = [...zonesWrap.querySelectorAll('table')];
+    const longest = Math.max(1,...tables.map(t=>t.rows.length));
+    for(const table of tables) table.style.setProperty('--zone-height',100*table.rows.length/longest+'%');
   }
 
   zonesWrap.addEventListener('click', (e) => {
@@ -3832,10 +4153,7 @@ function initHomeworkTool(card){
   });
 
   card.querySelector('[data-action="export"]').addEventListener('click', exportData);
-  importInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if(file) importData(file);
-  });
+  importInput.addEventListener('change', importSelected);
 
   renderTable();
 
@@ -3940,20 +4258,22 @@ function initExamTool(card){
   }
 
   function drawClockMode(){
+    const large = root.classList.contains("projecting");
     ctx.clearRect(0, 0, cssW, cssH);
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2,'0') + ':' +
                     String(now.getMinutes()).padStart(2,'0');
     ctx.fillStyle = '#5C4B51';
-    ctx.font = `700 ${Math.max(14, cssH*0.12)}px 'Baloo 2', sans-serif`;
+    ctx.font = `700 ${Math.max(14, cssH*(large ? .15 : 0.12))}px 'Baloo 2', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText('🕐 目前時間', cssW/2, cssH*0.26);
-    ctx.font = `800 ${Math.max(48, cssH*0.5)}px 'Baloo 2', sans-serif`;
-    ctx.fillText(timeStr, cssW/2, cssH*0.68);
+    ctx.fillText('🕐 目前時間', cssW/2, cssH*(large ? .22 : .26), cssW*.94);
+    ctx.font = `800 ${Math.max(48, cssH*(large ? .62 : 0.5))}px 'Baloo 2', sans-serif`;
+    ctx.fillText(timeStr, cssW/2, cssH*(large ? .82 : .68), cssW*.96);
   }
 
   function drawTrackMode(){
+    const large = root.classList.contains("projecting");
     ctx.clearRect(0, 0, cssW, cssH);
     const { start, end } = getExamWindow();
     const now = new Date();
@@ -3975,14 +4295,14 @@ function initExamTool(card){
 
     // 狀態文字（最上方）
     ctx.fillStyle = '#5C4B51';
-    ctx.font = `700 ${Math.max(12, cssH*0.07)}px 'Baloo 2', sans-serif`;
+    ctx.font = `700 ${Math.max(12, cssH*(large ? .095 : 0.07))}px 'Baloo 2', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`${status}（${startInput.value}～${endInput.value}）`, cssW/2, cssH*0.13);
+    ctx.fillText(`${status}（${startInput.value}～${endInput.value}）`, cssW/2, cssH*0.13, cssW*.96);
 
     // 數字鐘（往下移，跟狀態文字、下方烏龜進度條都保持距離）
-    ctx.font = `800 ${Math.max(46, cssH*0.36)}px 'Baloo 2', sans-serif`;
-    ctx.fillText(fmt(remainingSeconds), cssW/2, cssH*0.58);
+    ctx.font = `800 ${Math.max(46, cssH*(large ? .46 : 0.36))}px 'Baloo 2', sans-serif`;
+    ctx.fillText(fmt(remainingSeconds), cssW/2, cssH*0.58, cssW*.96);
 
     // 時間進度條（放在最下方，跟數字鐘保持距離避免重疊）
     ctx.strokeStyle = '#E8D9C5';
@@ -4001,7 +4321,7 @@ function initExamTool(card){
     ctx.lineCap = 'butt';
 
     const turtleX = padding + trackW*fraction;
-    const emojiSize = Math.max(20, cssH*0.14);
+    const emojiSize = Math.max(20, cssH*(large ? .175 : 0.14));
     ctx.font = `${emojiSize}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
@@ -4150,6 +4470,8 @@ function initTeethTool(card){
   const totalPlusBtn = card.querySelector('[data-action="total-plus"]');
   const resetTodayBtn = card.querySelector('[data-action="reset-today"]');
   const grid = card.querySelector('.teeth-grid');
+  const projectionObserver = new ResizeObserver(()=>fitCardGrid(grid));
+  projectionObserver.observe(grid);
   const celebrate = card.querySelector('.teeth-celebrate');
   const confettiCanvas = card.querySelector('.confetti-canvas');
   const step1 = card.querySelector('.celebrate-step1');
@@ -4270,6 +4592,7 @@ function initTeethTool(card){
       });
       grid.appendChild(btn);
     }
+    fitCardGrid(grid);
   }
 
   card.querySelector('[data-action="back-to-grid"]').addEventListener('click', () => {
@@ -4303,6 +4626,7 @@ function initTeethTool(card){
 
   return {
     destroy(){
+      projectionObserver.disconnect();
       if(confettiRafId) cancelAnimationFrame(confettiRafId);
     }
   };
@@ -4333,6 +4657,7 @@ function renderTaskbar(){
 
 function setProjection(on){
   root.classList.toggle('projecting',on);
+  if(on) windowControllers.score?.fitProjection();
   const button = root.querySelector('.win-card:not(.hidden) .project');
   button.textContent = on ? '顯示工作列' : '⛶ 投影模式';
   button.setAttribute('aria-pressed',String(on));
@@ -4380,6 +4705,12 @@ function createWindow(id){
 
   card.querySelector('.project').addEventListener('click',()=>setProjection(!root.classList.contains('projecting')));
   document.getElementById('workspace').appendChild(card);
+  if(['timer','stopwatch','draw'].includes(id)){
+    card.addEventListener('click',e=>{
+      if(e.target.closest('[data-action="startpause"],[data-action="reset"],[data-action="reset-history"],[data-delta]')) snapshotChanged();
+    });
+    card.addEventListener('change',snapshotChanged);
+  }
   if(id === 'timer'){
     windowControllers[id] = initTimerTool(card);
   } else if(id === 'draw'){
@@ -4775,10 +5106,11 @@ function getToolBodyHtml(id, tool){
 
             <!-- Tab 6: 資料管理 -->
             <div id="dataTab" class="tab-content">
-                <h3 class="section-title" style="margin-top:0;">💾 資料管理 (防遺失)</h3>
+                <h3 class="section-title" style="margin-top:0;">💾 同步與備份</h3>
+                <p style="font-weight:700;line-height:1.5">與工作列共用同步設定，包含全部工具與各班寵物進度。API 金鑰只留在本機。</p><button class="sys-btn" onclick="document.getElementById('syncBtn').click()">☁️ 雲端同步設定</button>
                 <div class="sys-btn-group">
-                    <button class="sys-btn" style="background:#74b9ff; color:#fff;" onclick="window.petApp.exportData()" title="下載所有班級進度檔案">📥 匯出備份</button>
-                    <label class="sys-btn" style="background:#55efc4; color:#2d3436; cursor:pointer;" title="上傳備份檔案">📤 匯入進度<input type="file" id="importFile" style="display:none;" accept=".json" onchange="window.petApp.importData(event)"></label>
+                    <button class="sys-btn" style="background:#74b9ff; color:#fff;" onclick="window.petApp.exportData()" title="下載工具箱與各班寵物備份">📥 匯出全部</button>
+                    <label class="sys-btn" style="background:#55efc4; color:#2d3436; cursor:pointer;" title="匯入整合或舊版備份">📤 匯入備份<input type="file" id="importFile" style="display:none;" accept=".json" onchange="window.petApp.importData(event)"></label>
                     <button class="sys-btn" style="background:#ff7675; color:#fff;" onclick="window.petApp.resetData()" title="清空目前班級分數">⚠️ 重置此班</button>
                 </div>
                 
@@ -4914,8 +5246,8 @@ function getToolBodyHtml(id, tool){
           <button class="mini-btn" data-action="fill-done">✅ 產生表格(全勾)</button>
           <button class="mini-btn" data-action="fill-undone">❌ 產生表格(全叉)</button>
           <button class="mini-btn" data-action="toggle-filter">🔍 只顯示尚未完成</button>
-          <button class="mini-btn" data-action="export">⬇️ 匯出(JSON)</button>
-          <label class="mini-btn" style="cursor:pointer;">⬆️ 匯入(JSON)
+          <button class="mini-btn" data-action="export">⬇️ 匯出全部</button>
+          <label class="mini-btn" style="cursor:pointer;">⬆️ 匯入備份
             <input type="file" accept="application/json" class="import-input hidden">
           </label>
         </div>
@@ -5048,20 +5380,261 @@ function bindSyncModal(){
   modal.addEventListener('click', (e) => { if(e.target === modal) modal.classList.add('hidden'); });
 
   document.getElementById('exportBtn').addEventListener('click', exportData);
-  document.getElementById('importInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if(file) importData(file);
-  });
+  document.getElementById('importInput').addEventListener('change', importSelected);
 }
 
 /* ============================================================
    7. 初始化
    ============================================================ */
+// 離開頁面時保留計時與抽籤快照，不用每秒寫入。
+window.addEventListener('pagehide',()=>{
+  if(stalePage() || !['timer','stopwatch','draw'].some(id=>windowControllers[id])) return;
+  const latest=JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if(!latest || latest.lastUpdated!==classState.lastUpdated) return;
+  latest.toolSessions=snapshotTools();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(latest));
+});
+
 function initTopBar(){
   const today = new Date();
   document.getElementById('todayText').innerText =
     today.toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
 }
+
+// 配對資料獨立保存，絕不加入備份。雲端只接收加密的整合檔。
+const cloud=(()=>{
+  const key='toolboxPair_v1',pending='toolboxPending_v1',safety='toolboxBeforeSync_v1';
+  const el=id=>document.getElementById(id);
+  const read=()=>JSON.parse(localStorage.getItem(key)||'null');
+  const enc=new TextEncoder();
+  const endpoint='/.netlify/functions/class-sync';
+  let timer,busy=false,choice=null,ready=false,lastEdit=0;
+  function status(message,badge='',warn=false){
+    const button=el('syncBtn');
+    el('cloudStatus').textContent=message;
+    if(badge) button.dataset.state=badge; else delete button.dataset.state;
+    button.toggleAttribute('data-warn',warn);
+    button.title='同步與備份｜'+message;
+    const pair=read();
+    el('cloudSetup').classList.toggle('hidden',!!pair);
+    el('cloudConnected').classList.toggle('hidden',!pair);
+    el('cloudConflict').classList.toggle('hidden',!choice);
+    el('recoverLocal').classList.toggle('hidden',!localStorage.getItem(safety));
+    el('cloudTime').textContent=pair?.updated?'雲端版本時間　'+formatDateTime(pair.updated):'';
+  }
+  function later(delay){
+    clearTimeout(timer);
+    timer=setTimeout(()=>sync(),delay);
+  }
+  function mark(){
+    if(!ready || stalePage() || !read()) return;
+    lastEdit=Date.now();
+    localStorage.setItem(pending,crypto.randomUUID());
+    if(!choice){
+      status('本機已儲存，等待上傳','待同步',true);
+      later(850);
+    }
+  }
+  const sha=async text=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(text)));
+  function b64(bytes){
+    let out='';
+    for(let i=0;i<bytes.length;i+=8192) out+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(out);
+  }
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const aes=pair=>crypto.subtle.importKey('raw',bytes(pair.secret),'AES-GCM',false,['encrypt','decrypt']);
+  async function seal(pair,data){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(pair),enc.encode(backupJSON(data)));
+    return {iv:b64(iv),payload:b64(new Uint8Array(cipher))};
+  }
+  async function open(pair,remote){
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(remote.iv)},await aes(pair),bytes(remote.payload));
+    const data=JSON.parse(new TextDecoder().decode(plain));
+    checkBackup(data.type===BACKUP_TYPE && data.version==='3.0');
+    return data;
+  }
+  async function request(pair,body,full=false){
+    const headers={'X-Toolbox-Proof':pair.proof};
+    if(!full && !body && pair.rev) headers['X-Toolbox-Rev']=pair.rev;
+    if(body) headers['Content-Type']='application/json';
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),16000);
+    try{
+      const res=await fetch(endpoint,{method:body?'POST':'GET',headers,cache:'no-store',
+        credentials:'omit',redirect:'error',signal:controller.signal,body:body?JSON.stringify(body):undefined});
+      if(!res.ok) throw new Error(String(res.status));
+      const result=await res.json();
+      if(result.rev!==null && !result.rev) throw new Error('invalid');
+      return result;
+    }finally{clearTimeout(timeout)}
+  }
+  function saved(pair,response,stamp){
+    if(!response.rev) throw new Error('invalid');
+    localStorage.setItem(key,JSON.stringify({...pair,rev:response.rev,updated:response.updated}));
+    if(localStorage.getItem(pending)===stamp) localStorage.removeItem(pending);
+    choice=null;
+    if(localStorage.getItem(pending)) status('還有新變更，等待上傳','待同步',true);
+    else status('已與雲端同步','已同步');
+  }
+  async function push(pair,base,stamp){
+    const packet=await seal(pair,makeBackup());
+    if(stalePage()) return;
+    const res=await request(pair,{rev:base,...packet});
+    if(!stalePage()) saved(pair,res,stamp);
+  }
+  function conflict(remote){
+    choice=remote.rev;
+    el('cloudChoice').textContent='雲端於 '+formatDateTime(remote.updated)+' 更新，本機也有變更。請選擇要同步的版本。';
+    status('兩邊都有變更，已暫停覆蓋','請選版本',true);
+  }
+  async function pull(pair,remote,stamp,manual){
+    const data=await open(pair,remote);
+    if(stalePage()) return;
+    if(localStorage.getItem(pending)!==stamp) return conflict(remote);
+    if(!manual && (document.hidden || document.querySelector('input:focus,textarea:focus,select:focus,.roster-editor:not(.hidden),.modal-overlay.active') ||
+        Object.values(windowControllers).some(c=>c?.active?.()))){
+      status('雲端有新資料，操作結束後更新','待更新',true);
+      return;
+    }
+    const {writes}=planRestore(data,true);
+    // 配對後雲端班級清單為準，保留本機舊版供誤選時下載。
+    const previous=backupJSON(makeBackup());
+    if(localStorage.getItem(pending)!==stamp || stalePage()) return;
+    writes.set(safety,previous);
+    writes.set(key,JSON.stringify({...pair,rev:remote.rev,updated:remote.updated}));
+    const active=document.querySelector('.win-card:not(.hidden)')?.id.slice(4);
+    if(active) sessionStorage.setItem('toolboxReturn',active);
+    applyRestore(writes);
+    localStorage.removeItem(pending);
+    location.reload();
+  }
+  async function run(action){
+    if(stalePage()) return;
+    const stamp=localStorage.getItem(pending);
+    let pair=read();
+    if(action==='disconnect'){
+      if(!pair || !confirm((stamp?'尚有未同步變更。':'')+'只解除這台電腦的配對？本機及雲端已儲存的資料都會保留。'))return;
+      localStorage.removeItem(key);localStorage.removeItem(pending);choice=null;
+      status('已解除配對，資料仍在本機');return;
+    }
+    if(action==='pair'){
+      if(pair) return;
+      const code=el('pairCode').value.toUpperCase().replace(/[\s-]/g,'');
+      if(!/^[A-Z2-9]{26}$/.test(code)) return status('請輸入完整的 26 碼私人配對碼');
+      pair={proof:Array.from(await sha('toolbox/auth/v1:'+code),n=>n.toString(16).padStart(2,'0')).join(''),
+        secret:b64(await sha('toolbox/data/v1:'+code)),rev:null};
+      status('正在核對配對碼…');
+      const remote=await request(pair);
+
+      if(read() || stalePage() || !el('pairCode').value || el('syncModal').classList.contains('hidden')) return;
+      if(remote.rev){
+        const dialog=el('pairOptions');
+        dialog.returnValue='';
+        el('pairTime').textContent='雲端更新時間　'+formatDateTime(remote.updated);
+        status('請選擇配對方式');
+        const source=await new Promise(resolve=>{
+          dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true});
+          dialog.showModal();
+        });
+        const local=source==='local';
+        if((!local && source!=='remote') ||
+          !confirm((local?'確定以這台電腦的資料覆蓋雲端？':'確定以雲端資料覆蓋這台電腦？')+'\n包含工具箱與各班寵物進度。被取代的版本會保留在這台電腦，供下載。')){
+          el('pairCode').value='';
+          return status('已取消配對，未更動資料');
+        }
+        const latest=await request(pair);
+        if(stalePage() || read() || !el('pairCode').value) return;
+        if(latest.rev!==remote.rev) return status('雲端已更新，未覆蓋資料，請重新連接');
+        if(local){
+          const old=await open(pair,latest);
+          if(stalePage() || read()) return;
+          localStorage.setItem(safety,backupJSON(old));
+          await push(pair,latest.rev,stamp);
+        }else await pull(pair,latest,stamp,true);
+      }else{
+        if(!confirm('雲端還沒有資料。確定以這台電腦作為第一份雲端資料？請先確認本機的班級名單和寵物進度正確。'))return status('已取消配對，未更動資料');
+        await push(pair,null,stamp);
+      }
+      el('pairCode').value='';
+      return;
+    }
+    if(!pair) return status('尚未配對，僅儲存在這台電腦');
+    if(choice && !['local','remote'].includes(action)) return;
+    status('正在同步…','同步中');
+    if(stamp && !choice){
+      try{return await push(pair,pair.rev,stamp)}
+      catch(e){if(e.message!=='409')throw e}
+    }
+    const remote=await request(pair,null,!!choice);
+    if(!remote.rev) throw new Error('missing');
+    if(remote.rev===pair.rev){
+      choice=null;status('已與雲端同步','已同步');return;
+    }
+    if(stamp || localStorage.getItem(pending) || choice){
+      if(remote.rev!==choice || !['local','remote'].includes(action)) return conflict(remote);
+      if(!confirm(action==='local'?'確認用本機資料取代雲端版本？':'確認使用雲端版本？本機舊版會保留供下載。'))return conflict(remote);
+      if(action==='local'){
+        const old=await open(pair,remote);
+        localStorage.setItem(safety,backupJSON(old));
+        return push(pair,remote.rev,stamp);
+      }
+    }
+    return pull(pair,remote,stamp,action==='remote'||action==='now');
+  }
+  async function sync(action='auto'){
+    if(busy || stalePage() || (action==='auto' && (!read() || choice || (document.hidden&&!localStorage.getItem(pending))))) return;
+    busy=true;
+    const controls=document.querySelectorAll('.cloud-panel button,#pairCode');
+    controls.forEach(b=>b.disabled=true);
+    try{
+      if(navigator.locks) await navigator.locks.request('toolbox-cloud',()=>run(action));
+      else await run(action);
+    }catch(e){
+      const msg={'401':'配對碼不正確或已失效','413':'資料過大，請先匯出本機備份','409':'雲端版本已改變，請再同步一次',
+        missing:'雲端找不到原版本，已保留本機資料'}[e.message];
+      status(msg || (e.name==='QuotaExceededError'?'本機空間不足，已停止還原':'無法完成同步，保留本機資料。連線後會再試。'),'未同步',true);
+    }finally{
+      busy=false;
+      controls.forEach(b=>b.disabled=false);
+      if(read()&&!choice&&!stalePage()) later(localStorage.getItem(pending)?(Date.now()-lastEdit<4000?1500:30000):120000);
+    }
+  }
+  function init(){
+    ready=true;
+    for(const [id,action] of Object.entries({pairNow:'pair',syncNow:'now',unlinkCloud:'disconnect',takeCloud:'remote',keepLocal:'local'})){
+      el(id).onclick=()=>sync(action);
+    }
+    el('recoverLocal').onclick=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([localStorage.getItem(safety)],{type:'application/json'}));
+      a.download='同步前備份_'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    };
+    el('pairCode').onkeydown=e=>{if(e.key==='Enter')sync('pair')};
+    function clearCode(){
+      el('pairCode').value='';
+      if(busy && !read()) status('已取消配對，未更動資料');
+    }
+    el('closeSyncModal').addEventListener('click',clearCode);
+    el('syncModal').addEventListener('click',e=>{if(e.target===el('syncModal'))clearCode()});
+    if(location.protocol!=='https:' || !crypto.subtle){
+      el('cloudSetup').classList.add('hidden');
+      el('cloudStatus').textContent='請在正式網站開啟雲端同步';
+      return;
+    }
+    addEventListener('online',()=>sync());
+    addEventListener('focus',()=>{if(!document.hidden)sync()});
+    document.addEventListener('visibilitychange',()=>sync());
+    addEventListener('storage',e=>{
+      if(e.key===key && !e.newValue){choice=null;status('已解除配對')}
+    });
+    const id=sessionStorage.getItem('toolboxReturn');
+    sessionStorage.removeItem('toolboxReturn');
+    if(TOOLS.some(t=>t.id===id)) openTool(id);
+    if(read()) sync();else status('尚未配對，僅儲存在這台電腦');
+  }
+  return {init,mark,sync};
+})();
 
 function init(){
   loadState();
@@ -5072,6 +5645,7 @@ function init(){
   if(!classState.lastUpdated){
     saveState(); // 第一次進來先建立一份初始資料
   }
+  cloud.init();
 }
 
 init();

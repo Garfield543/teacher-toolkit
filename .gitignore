@@ -27,3 +27,10 @@ credentials.*
 # Node.js
 node_modules/
 package-lock.json
+
+# 班級經營工具箱私人資料及部署產物
+班級工具箱私人配對碼*.txt
+班級工具箱全備份_*.json
+同步前備份_*.json
+/班級經營工具箱/cloud/class-sync.js
+/班級經營工具箱/cloud/class-sync.zip
